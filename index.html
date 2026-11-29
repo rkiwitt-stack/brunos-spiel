@@ -64,12 +64,15 @@ body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-c
 .zoom{display:flex;gap:8px;pointer-events:auto;}
 .zoom button{width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:var(--tool);color:#fff;font:700 26px/1 var(--font);box-shadow:0 3px 0 rgba(0,0,0,.2);touch-action:none;cursor:pointer;}
 .zoom button:active{transform:translateY(2px);}
-.chip.tasks{white-space:normal;font-weight:500;font-size:14px;max-width:min(390px,54vw);line-height:1.3;display:flex;flex-direction:column;gap:5px;}
+.chip.tasks{white-space:normal;font-weight:500;font-size:13px;max-width:min(300px,44vw);line-height:1.25;display:flex;flex-direction:column;gap:4px;padding:6px 10px;pointer-events:auto;cursor:pointer;}
+.tasks .more{font-size:12px;opacity:.6;}
+#mini{width:130px;height:130px;border-radius:50%;opacity:.7;pointer-events:auto;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15);}
+@media (max-height:520px){#mini{width:100px;height:100px;}}
 .task{display:flex;gap:6px;align-items:center;}
 .task .tx{flex:1;min-width:0;}
 .task .bar{flex:0 0 44px;height:7px;border-radius:4px;background:#dfe6d6;overflow:hidden;}
 .task .bar i{display:block;height:100%;background:var(--go);}
-.tasks .hintline{font-size:13px;border-top:1px solid #e3e8dc;padding-top:5px;}
+.tasks .hintline{font-size:12px;border-top:1px solid #e3e8dc;padding-top:5px;}
 .tasks .hintline b{font-weight:700;}
 [hidden]{display:none !important;}
 .creator{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:flex-start;
@@ -118,6 +121,7 @@ body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-c
   <div class="col">
     <div class="chip" id="title">Brunos Spiel</div>
     <div class="chip tasks" id="goal"></div>
+    <canvas id="mini" width="260" height="260" aria-label="Karte"></canvas>
   </div>
   <div class="col r">
     <div class="chip" id="money">💰 0 €</div>
@@ -1563,11 +1567,13 @@ function hintLine(){
   if (season === 3) return '❄️ Winter: Nichts wächst. Milch, Eier, Wolle und Brennholz bringen mehr Geld.';
   return '';
 }
+let tasksOpen = false;
 function renderTasks(){
-  const act = activeTasks();
+  const act = activeTasks().slice(0, tasksOpen ? 3 : 1);
   let h = act.length ? act.map(tk => { const pr = progOf(tk);
     return `<div class="task"><span>📋</span><span class="tx">${tk.text}</span><span class="bar"><i style="width:${Math.round(pr/tk.goal*100)}%"></i></span></div>`; }).join('')
     : '<div class="task"><span>🏆</span><span class="tx"><b>Alle Aufgaben geschafft!</b> Spiel frei weiter und bau deinen Hof aus.</span></div>';
+  if (!tasksOpen && activeTasks().length > 1) h += `<div class="more">▾ ${activeTasks().length - 1} weitere Aufgaben</div>`;
   const hl = hintLine(); if (hl) h += `<div class="hintline">${hl}</div>`;
   return h;
 }
@@ -1682,7 +1688,7 @@ function frame(ms){
     const mo = [mill.out.mehl >= 1 ? `Mehl ${amt('mehl', mill.out.mehl)}` : '', mill.out.oel >= 1 ? `Öl ${amt('oel', mill.out.oel)}` : ''].filter(Boolean).join(' · ');
     millLabel.set(mo ? `Mühle · ${mo}` : 'Mühle');
     setHTML(ui.goal, renderTasks());
-    checkTasks();
+    checkTasks(); drawMini();
     { const S = SEASONS[season], hh = Math.floor(clock/DAY_LEN*24), mm = Math.floor((clock/DAY_LEN*24 - hh)*6)*10;
       setText(ui.clock, `${S.icon} ${S.name} · Tag ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} ${hh >= 6 && hh < 20 ? '' : '🌙'}${rain ? ' 🌧️' : ''}`);
       setHTML(ui.title, `Brunos Spiel · ${look.name.replace(/[<>&]/g, '')} <small>⭐ Level ${level} · ${xp % 100}/100</small>`); }
@@ -2012,6 +2018,25 @@ function drawMap(){
   const pp = driving ? driving.g.position : player.position; g.fillStyle = '#e0302a'; g.beginPath(); g.arc(X(pp.x), Z(pp.z), 5, 0, Math.PI*2); g.fill();
   g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
 }
+// Minikarte (durchsichtig, folgt dem Spieler)
+function drawMini(){
+  const cv = $('mini'), g = cv.getContext('2d'), S = cv.width, R = 70, k = S/(R*2);
+  const pp = driving ? driving.g.position : player.position, X = x => (x - pp.x)*k + S/2, Z = z => (z - pp.z)*k + S/2;
+  g.save(); g.clearRect(0, 0, S, S); g.beginPath(); g.arc(S/2, S/2, S/2, 0, Math.PI*2); g.clip();
+  g.fillStyle = '#9bd17a'; g.fillRect(0, 0, S, S);
+  PARCELS.forEach(p => { g.fillStyle = p.owned ? '#3f8a4a' : '#5f9a55'; g.fillRect(X(p.x0), Z(p.z0), (p.x1 - p.x0)*k, (p.z1 - p.z0)*k); });
+  g.fillStyle = '#e2c79c'; allRoads.forEach(([x0, x1, z0, z1]) => g.fillRect(X(x0), Z(z0), (x1 - x0)*k, (z1 - z0)*k));
+  g.fillStyle = '#6b5a4a'; boxes.forEach(b => g.fillRect(X(b.x0), Z(b.z0), (b.x1 - b.x0)*k, (b.z1 - b.z0)*k));
+  fields.forEach(f => { g.fillStyle = f.owned ? '#7b4a2a' : '#f0a13a'; g.fillRect(X(f.x0), Z(f.z0), f.cols*CELL*k, f.rows*CELL*k); });
+  g.font = 'bold 22px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  [['💧', PLACES.brunnen], ['🌾', PLACES.silo], ['🏪', PLACES.hofladen], ['🛞', PLACES.muehle]].forEach(([e, pl]) => g.fillText(e, X(pl.x), Z(pl.z)));
+  const h = driving ? driving.g.rotation.y : player.rotation.y;
+  g.translate(S/2, S/2); g.rotate(-h + Math.PI); g.fillStyle = '#e0302a'; g.strokeStyle = '#fff'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(0, -14); g.lineTo(10, 10); g.lineTo(0, 5); g.lineTo(-10, 10); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+}
+$('mini').addEventListener('pointerdown', e => { e.preventDefault(); openShop('land'); });
+$('goal').addEventListener('pointerdown', e => { e.preventDefault(); tasksOpen = !tasksOpen; setHTML(ui.goal, renderTasks()); });
 // Einführung
 function showIntro(){ $('intro').hidden = false; }
 $('introGo').addEventListener('click', () => { $('intro').hidden = true; setHint('Geh zu deinem Garten beim Hofladen und hacke die Erde ⛏️', 4000); });

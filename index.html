@@ -85,6 +85,30 @@ body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-c
 .creator .opts button.on{box-shadow:0 0 0 3px var(--ink);}
 .creator .newgame{height:40px;border-radius:14px;border:2px solid #d9b0a8;background:#fff6f4;color:#a23a2b;font:700 15px var(--font);cursor:pointer;}
 .creator .go{height:52px;border-radius:16px;border:0;background:var(--go);color:#fff;font:700 19px var(--font);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);}
+.shop{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(34,48,29,.45);}
+.shop .card{background:var(--chip);border-radius:20px;padding:14px 16px;width:min(580px,100%);max-height:calc(100% - 16px);display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 0 rgba(0,0,0,.18);}
+.shop h2{margin:0;font-size:22px;flex:1;}
+.shead{display:flex;align-items:center;gap:10px;}
+.shead .chip{box-shadow:none;background:#eef3e8;}
+.shead #shopX{width:42px;height:42px;border-radius:50%;border:0;background:var(--exit);color:#fff;font:700 20px var(--font);cursor:pointer;}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;}
+.tabs button{border:0;border-radius:12px;padding:7px 10px;font:600 14px var(--font);background:#e6ecde;color:var(--ink);cursor:pointer;}
+.tabs button.on{background:var(--go);color:#fff;}
+.slist{overflow:auto;display:flex;flex-direction:column;gap:7px;touch-action:pan-y;-webkit-overflow-scrolling:touch;min-height:0;}
+.srow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:7px 10px;}
+.srow.own{opacity:.7;}
+.si{font-size:28px;width:36px;text-align:center;flex:0 0 36px;}
+.st{flex:1;min-width:0;display:flex;flex-direction:column;font-size:15px;}
+.st small{font-size:13px;opacity:.75;}
+.st small.why{color:#a23a2b;opacity:1;font-weight:600;}
+.srow button{min-width:88px;height:40px;border-radius:12px;border:0;background:var(--go);color:#fff;font:700 14px var(--font);cursor:pointer;padding:0 8px;}
+.srow button:disabled{background:#d3d8cd;color:#5d6358;}
+.srow button.poor{background:#e9b9ae;color:#7a2a1d;}
+.ginfo{background:#fff8e6;border-radius:12px;padding:6px 10px;font-size:14px;}
+#map{width:100%;max-width:320px;align-self:center;border-radius:12px;flex:0 0 auto;}
+.mapkey{text-align:center;font-size:13px;}
+.itext{font-size:16px;line-height:1.45;display:flex;flex-direction:column;gap:6px;overflow:auto;}
+.shop .go{height:52px;border-radius:16px;border:0;background:var(--go);color:#fff;font:700 19px var(--font);cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);flex:0 0 auto;}
 #loading{position:fixed;inset:0;display:grid;place-items:center;font-size:22px;font-weight:700;z-index:9;background:var(--sky);}
 </style>
 
@@ -99,9 +123,26 @@ body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-c
     <div class="chip" id="money">💰 0 €</div>
     <div class="chip cargo" id="clock"></div>
     <div class="chip cargo" id="cargo" hidden></div>
-    <div class="zoom"><button id="figBtn" aria-label="Figur ändern">👤</button><button id="zoomOut" aria-label="Rauszoomen">−</button><button id="zoomIn" aria-label="Reinzoomen">+</button></div>
+    <div class="zoom"><button id="shopBtn" aria-label="Shop">🛒</button><button id="figBtn" aria-label="Figur ändern">👤</button><button id="zoomOut" aria-label="Rauszoomen">−</button><button id="zoomIn" aria-label="Reinzoomen">+</button></div>
   </div>
 </div>
+<div class="shop" id="shop" hidden><div class="card">
+  <div class="shead"><h2>🛒 Shop</h2><span class="chip" id="shopMoney"></span><button id="shopX" aria-label="Schließen">✕</button></div>
+  <div class="tabs" id="shopTabs"></div>
+  <div class="slist" id="shopList"></div>
+</div></div>
+<div class="shop" id="intro" hidden><div class="card">
+  <h2>Willkommen auf deinem Hof! 🏡</h2>
+  <div class="itext">
+    <div>Du fängst ganz klein an: ein Garten, drei Hühner, Handwerkzeug und 150 €.</div>
+    <div>⛏️ <b>Hacke</b> die Erde im Garten, 🌱 <b>säe</b>, 💧 <b>gieße</b> und 🌾 <b>ernte</b> mit der Sense.</div>
+    <div>💰 Verkauf die Ernte am Silo oder im Hofladen. Holz aus dem Hofwald bringt auch Geld.</div>
+    <div>🐔 Gib deinen Tieren Futter und Wasser und miste aus, sonst werden sie krank.</div>
+    <div>🛒 Im Shop kaufst du Saatgut, Futter, Maschinen, Tiere, Ställe und neues Land.</div>
+    <div>🔧 Maschinen nutzen sich ab. Warte sie rechtzeitig, sonst gehen sie kaputt.</div>
+  </div>
+  <button class="go" id="introGo">Los geht's! 🌱</button>
+</div></div>
 <div id="hint"></div>
 <div id="zone"></div>
 <div id="stick"><div id="knob"></div></div>
@@ -266,7 +307,7 @@ const floaters = [];
 function floatEmoji(e, x, y, z){ const s = emojiSprite(e, 1.2); s.position.set(x,y,z); floaters.push({s, life:1.4}); }
 
 // ---------- Welt ----------
-const WORLD = 120;
+const WORLD = 170;
 const grassTex = canvasTex(512, (g,s) => {
   g.fillStyle = '#70b84d'; g.fillRect(0,0,s,s);
   for (let i=0;i<260;i++){ g.fillStyle = drnd()<.5 ? 'rgba(80,150,50,.25)' : 'rgba(140,210,95,.22)'; g.beginPath(); g.arc(drnd()*s, drnd()*s, 6+drnd()*22, 0, Math.PI*2); g.fill(); }
@@ -292,7 +333,7 @@ const roadMat = new THREE.MeshLambertMaterial({map: canvasTex(256, (g,s) => { g.
   for (let i=0;i<900;i++){ const c = drnd(); g.fillStyle = c<.4?'#a3805a':c<.8?'#cfae84':'#8d7356'; g.beginPath(); g.arc(drnd()*s, drnd()*s, 0.8+drnd()*2.2, 0, Math.PI*2); g.fill(); } }, 4)});
 roadMat.map.anisotropy = ANISO;
 const asphalt = mat(0x6d6f72);
-const roads = [[-74,72,-17.5,-12.5],[-2.5,2.5,-72,65],[52.5,57.5,-17.5,65]];
+const roads = [[-74,110,-17.5,-12.5],[-2.5,2.5,-114,65],[52.5,57.5,-17.5,65]];
 roads.forEach(([x0,x1,z0,z1],i) => flat(x1-x0, z1-z0, roadMat, (x0+x1)/2, (z0+z1)/2, 0.02 + i*0.001));
 const town = [-10,112,60,65.5];
 flat(town[1]-town[0], town[3]-town[2], asphalt, (town[0]+town[1])/2, (town[2]+town[3])/2, 0.024);
@@ -310,7 +351,7 @@ const GOODS = {
   sonnenblumen:{name:'Sonnenblumenkerne', color:0x4a3a2a}, mehl:{name:'Mehl', color:0xf6f1e4}, oel:{name:'Öl', color:0xe8c547},
   stamm:{name:'Baumstämme', color:0x9a6a3e, unit:'Stk'}, bretter:{name:'Bretter', color:0xe2c08a, unit:'Paletten'},
   ballen:{name:'Strohballen', color:0xe3c25b, unit:'Stk'}, schweine:{name:'Schweine', color:0xf2a7a0, unit:'Stk'},
-  brennholz:{name:'Brennholz', color:0x8a5a32, unit:'Stapel'}, milch:{name:'Milch', color:0xffffff, unit:'Kannen'},
+  brennholz:{name:'Brennholz', color:0x8a5a32, unit:'Stapel'}, holz:{name:'Brennholz-Bündel', color:0x8a5a32, unit:'Bündel'}, milch:{name:'Milch', color:0xffffff, unit:'Kannen'},
 };
 const amt = (type, n) => GOODS[type].unit ? `${Math.round(n)} ${GOODS[type].unit}` : `${Math.round(n)} kg`;
 
@@ -327,7 +368,11 @@ const CROPS = {
   sonnenblumen:{name:'Sonnenblumen', time:150, kg:30},
 };
 const SEEDS = Object.keys(CROPS);
-const fields = [{x0:-32,z0:-6,cols:12,rows:10},{x0:8,z0:-6,cols:12,rows:10},{x0:8,z0:20,cols:12,rows:9},{x0:-32,z0:20,cols:12,rows:9}];
+const fields = [{x0:-32,z0:-6,cols:12,rows:10,name:'Feld 1',price:900,desc:'vor dem Hof'},{x0:8,z0:-6,cols:12,rows:10,name:'Feld 2',price:900,desc:'vor dem Hof'},
+  {x0:8,z0:20,cols:12,rows:9,name:'Feld 3',price:800,desc:'im Süden'},{x0:-32,z0:20,cols:12,rows:9,name:'Feld 4',price:800,desc:'im Süden'},
+  {x0:42,z0:-38,cols:5,rows:5,name:'Garten',price:0,owned:true,desc:'beim Hofladen'},
+  {x0:-32,z0:-112,cols:14,rows:12,name:'Feld 5',price:1300,desc:'großes Feld im Norden'},{x0:8,z0:-112,cols:16,rows:12,name:'Feld 6',price:1500,desc:'größtes Feld, im Norden'},
+  {x0:80,z0:-12,cols:14,rows:10,name:'Feld 7',price:1200,desc:'im Osten hinter der Mühle'}];
 const cells = [];
 fields.forEach(f => {
   f.cv = document.createElement('canvas'); f.cv.width = f.cols*CPX; f.cv.height = f.rows*CPX; f.ctx = f.cv.getContext('2d');
@@ -337,7 +382,7 @@ fields.forEach(f => {
   m.rotation.x = -Math.PI/2; m.position.set(f.x0 + f.cols*CELL/2, 0.03, f.z0 + f.rows*CELL/2); m.receiveShadow = true; scene.add(m);
   f.cells = [];
   for (let r=0;r<f.rows;r++) for (let c=0;c<f.cols;c++){
-    const cell = {f, c, r, x:f.x0 + c*CELL + CELL/2, z:f.z0 + r*CELL + CELL/2, state:0, crop:null, t0:0, q:-1, straw:false, i:cells.length};
+    const cell = {f, c, r, x:f.x0 + c*CELL + CELL/2, z:f.z0 + r*CELL + CELL/2, state:0, crop:null, t0:0, q:-1, straw:false, water:0, i:cells.length};
     cells.push(cell); f.cells.push(cell);
   }
 });
@@ -350,8 +395,8 @@ function drawCell(cell){
       g.fillStyle = '#d6cc8a'; for (let j=0;j<10;j++) g.fillRect(x + j*3.2 + drnd(), yy - 2 + drnd()*2, 1.2, 3); }
     if (cell.straw){ g.fillStyle = '#e8d384'; g.fillRect(x, y + CPX*0.35, CPX, CPX*0.3); g.fillStyle = '#f4e3a0'; for (let j=0;j<16;j++) g.fillRect(x + drnd()*CPX, y + CPX*0.35 + drnd()*CPX*0.3, 3, 1); }
   } else { // gepflügt (1) oder gesät (2+)
-    const sown = cell.state >= 2, wheat = sown && (cell.crop === 'weizen' || cell.crop === 'mais');
-    g.fillStyle = wheat ? '#5a4a26' : sown ? '#6a4329' : '#7d4d2c'; g.fillRect(x,y,CPX,CPX);
+    const sown = cell.state >= 2, wheat = sown && (cell.crop === 'weizen' || cell.crop === 'mais'), dry = cell.state === 2 && !(cell.water > 0);
+    g.fillStyle = dry ? '#a8835a' : wheat ? '#5a4a26' : sown ? '#6a4329' : '#7d4d2c'; g.fillRect(x,y,CPX,CPX);
     for (let k=0;k<4;k++){ const yy = y + k*R;
       g.fillStyle = sown ? 'rgba(40,22,10,.45)' : 'rgba(45,25,12,.55)'; g.fillRect(x, yy + R*0.62, CPX, R*0.38);
       g.fillStyle = sown ? 'rgba(150,100,65,.35)' : 'rgba(170,115,75,.45)'; g.fillRect(x, yy + R*0.15, CPX, R*0.22); }
@@ -413,9 +458,7 @@ function flushCrops(){
   for (const k in PARTS) for (const p of PARTS[k]){ p.im.instanceMatrix.needsUpdate = true; if (p.im.instanceColor) p.im.instanceColor.needsUpdate = true; }
 }
 // Start: Feld 1 reifer Weizen, Feld 2 gepflügt, Feld 3 Stoppeln, Feld 4 reifer Kürbis + Erdbeeren + Sonnenblumen
-fields[0].cells.forEach(c => { c.state = 3; c.crop = 'weizen'; });
-fields[1].cells.forEach(c => { c.state = 1; });
-fields[3].cells.forEach(c => { c.state = 3; c.crop = c.c < 4 ? 'kuerbis' : c.c < 8 ? 'erdbeeren' : 'sonnenblumen'; });
+
 cells.forEach(c => { drawCell(c); cellVisual(c); });
 flushCrops();
 function cellAt(x, z){
@@ -524,7 +567,7 @@ circles.push({x:-34.6, z:-31.5, r:0.7});
 // Weiden nördlich vom Hof: Schweine, Ziegen, Schafe, Pferde
 pen(-17, -5, -63, -50, 'e', 5); const pigFood = trough(-15.5, -56.5);
 pen(-32, -20, -63, -50, 'e', 4); const goatFood = trough(-30.5, -56.5);
-pen(5, 21, -67, -50, 'w', 5);
+pen(5, 21, -67, -50, 'w', 5); const sheepFood = trough(13, -64.5);
 pen(24, 40, -67, -50, 's', 7);
 house(-26, -67, 5, 3, 2.6, 0xc9a77a, 0x6b4a2e, 's');
 house(-11, -67, 6, 3, 2.6, 0xd9a3a0, 0x6b4a2e, 's');
@@ -590,19 +633,19 @@ makeLabel('Holzspalter', -50, 5, 0, 1.4);
 const splitSlots = [0,1,2,3].map(i => ({x:-55 + i*2.3, z:4, item:null}));
 
 const PLACES = {
-  silo:      {x:11, z:-27, r:8, name:'Silo', buys:{weizen:.02, mais:.02, sonnenblumen:.03, kartoffeln:.02}},
+  silo:      {x:11, z:-27, r:8, name:'Silo', buys:{weizen:.06, mais:.05, sonnenblumen:.08, kartoffeln:.05}},
   scheune:   {x:0, z:-27, r:6, name:'Scheune', buys:{ballen:10}},
-  hofladen:  {x:30, z:-18, r:8, name:'Hofladen', buys:{kartoffeln:.04, karotten:.05, erdbeeren:.10, kuerbis:.05, milch:5}},
+  hofladen:  {x:30, z:-18, r:8, name:'Hofladen', buys:{kartoffeln:.07, karotten:.09, erdbeeren:.2, kuerbis:.08, milch:6, holz:5}},
   muehle:    {x:63, z:-18, r:8, name:'Mühle', process:{weizen:['mehl',.8], sonnenblumen:['oel',.5]}},
-  baeckerei: {x:57, z:46, r:8, name:'Bäckerei', buys:{mehl:.09}},
-  supermarkt:{x:20, z:65, r:9, name:'Supermarkt', buys:{mehl:.07, oel:.16, erdbeeren:.12, mais:.03, karotten:.06, brennholz:24}},
-  restaurant:{x:39, z:65, r:8, name:'Restaurant', buys:{kartoffeln:.07, karotten:.07, kuerbis:.08}},
-  metzger:   {x:70, z:65, r:8, name:'Metzger', buys:{schweine:60}},
-  baumarkt:  {x:95, z:66, r:10, name:'Baumarkt', buys:{bretter:45, stamm:8, brennholz:20}},
+  baeckerei: {x:57, z:46, r:8, name:'Bäckerei', buys:{mehl:.14}},
+  supermarkt:{x:20, z:65, r:9, name:'Supermarkt', buys:{mehl:.11, oel:.3, erdbeeren:.22, mais:.07, karotten:.1, brennholz:24, holz:6}},
+  restaurant:{x:39, z:65, r:8, name:'Restaurant', buys:{kartoffeln:.1, karotten:.11, kuerbis:.12}},
+  metzger:   {x:70, z:65, r:8, name:'Metzger', buys:{schweine:90}},
+  baumarkt:  {x:95, z:66, r:10, name:'Baumarkt', buys:{bretter:45, stamm:10, brennholz:20, holz:6}},
   saegewerk: {x:-55, z:-8, r:8, name:'Sägewerk', process:{stamm:['bretter',1]}},
   holzspalter:{x:-50, z:1.5, r:5, name:'Holzspalter', process:{stamm:['brennholz',1]}},
   trough: {x:-25, z:-30, r:2.4}, feeder: {x:-34.6, z:-31.5, r:2.3}, nest: {x:-33.5, z:-25.5, r:2.4},
-  pigTrough: {x:-14.5, z:-56.5, r:2.4}, goatTrough: {x:-29.5, z:-56.5, r:2.4}, pigGate: {x:-2, z:-56.5, r:7},
+  pigTrough: {x:-14.5, z:-56.5, r:2.4}, goatTrough: {x:-29.5, z:-56.5, r:2.4}, pigGate: {x:-2, z:-56.5, r:7}, sheepTrough: {x:13, z:-64.5, r:2.4},
   hutch: {x:-12, z:-37, r:2.6},
 };
 const near = (pl, p) => dist2(pl, p) < pl.r;
@@ -621,12 +664,12 @@ function blocked(x,z){
 }
 const trees = [];
 let nFir = 0, nLeaf = 0, tries = 0;
-while (nFir < 170 && tries++ < 6000){
-  const x = -WORLD + 4 + rnd()*72, z = -WORLD + 4 + rnd()*(WORLD*2-8);
+while (nFir < 300 && tries++ < 9000){
+  const x = -WORLD + 4 + rnd()*(WORLD - 52), z = -WORLD + 4 + rnd()*(WORLD*2-8);
   if (blocked(x,z)) continue; const s = 0.8 + rnd()*0.6, c = {x,z,r:0.7*s}; circles.push(c); trees.push({x,z,s,fir:true,c}); nFir++;
 }
 tries = 0;
-while (nLeaf < 50 && tries++ < 6000){
+while (nLeaf < 90 && tries++ < 9000){
   const x = -46 + rnd()*(WORLD+42), z = -WORLD + 4 + rnd()*(WORLD*2-8);
   if (blocked(x,z)) continue; const s = 0.8 + rnd()*0.5, c = {x,z,r:0.7*s}; circles.push(c); trees.push({x,z,s,fir:false,c}); nLeaf++;
 }
@@ -692,8 +735,8 @@ function scatter(tex, n, size, colA, colB, area){
     im.setColorAt(k, tmpC.copy(ca).lerp(cb, drnd())); k++; }
   im.count = k; scene.add(im); decoIMs.push(im); return im;
 }
-scatter(tuftTex, 2600, 0.9, 0x5fae40, 0x92d062, [-WORLD, WORLD, -WORLD, WORLD]);
-scatter(flowerTex, 700, 0.7, 0xffffff, 0xf4f4f4, [-46, WORLD, -WORLD, WORLD]);
+scatter(tuftTex, 4200, 0.9, 0x5fae40, 0x92d062, [-WORLD, WORLD, -WORLD, WORLD]);
+scatter(flowerTex, 1100, 0.7, 0xffffff, 0xf4f4f4, [-46, WORLD, -WORLD, WORLD]);
 // Pilze und Beeren im Wald
 const forage = [];
 function spawnForage(){
@@ -807,14 +850,14 @@ function makeAnimal(kind, x, z, bounds, extra={}){
   animals.push(a); return a;
 }
 const COW_B = [-35.5,-26.5,-33.5,-27];
-const cows = [makeAnimal('cow',-33,-31,COW_B), makeAnimal('cow',-29,-29,COW_B), makeAnimal('cow',-27.5,-32,COW_B)];
+const cows = [];
 cows.forEach(c => c.icon = emojiSprite('🥛'));
-for (let i=0;i<5;i++) makeAnimal('hen', -35 + i*1.6, -24.6, [-36,-27,-27,-23.8]);
+const hens = []; for (let i=0;i<3;i++) hens.push(makeAnimal('hen', -35 + i*1.6, -24.6, [-36,-27,-27,-23.8]));
 const PIG_B = [-16,-6,-62,-51];
-let pigs = [0,1,2].map(i => makeAnimal('pig', -12 + i*2, -59, PIG_B));
-const goats = [0,1,2].map(i => makeAnimal('goat', -28 + i*2, -59, [-31,-21,-62,-51]));
+let pigs = [];
+const goats = [];
 goats.forEach(gt => gt.icon = emojiSprite('🥛'));
-const sheep = [0,1,2,3].map(i => makeAnimal('sheep', 8 + i*3, -60, [6,20,-66,-51], {woolAt:0}));
+const sheep = [];
 sheep.forEach(s => s.icon = emojiSprite('🧶'));
 const dog = makeAnimal('dog', 3, -6, null, {follow:true});
 const cat = makeAnimal('cat', -6, -30, [-16,16,-42,-24]);
@@ -824,7 +867,7 @@ for (let i=0;i<6;i++) makeAnimal('deer', -80 + rnd()*30, -60 + rnd()*120, FOREST
 for (let i=0;i<5;i++) makeAnimal('boar', -80 + rnd()*30, -60 + rnd()*120, FOREST, {wild:true});
 let cowsFed = false, cowsFedAt = 0, henFood = 0, nextEggAt = 0, eggsInNest = 0;
 let pigFedAt = 0, goatsFed = false, goatsFedAt = 0;
-const troughIcon = emojiSprite('🌾'), feederIcon = emojiSprite('🌽'), pigIcon = emojiSprite('🌽'), goatIcon = emojiSprite('🌾');
+const troughIcon = {}, feederIcon = {}, pigIcon = {}, goatIcon = {};
 const MILK_DELAY = 20, EGG_EVERY = 6;
 
 // ---------- Fahrzeuge ----------
@@ -973,6 +1016,11 @@ function makeImpl(kind, x, z, heading){
     box(0.2, 0.18, 1.4, dark, 0, 0.7, 2.7, g);
     [[-1.2,0.7],[1.2,0.7],[-1.2,-0.7],[1.2,-0.7]].forEach(([wx,wz]) => wheel(0.4, 0.3, wx, wz, g, 6));
     im.pigs = []; for (let i=0;i<6;i++){ const p = box(0.6, 0.5, 0.9, 0xf2a7a0, (i%2-0.5)*0.9, 1.1, -1.3 + Math.floor(i/2)*1.3, g); p.visible = false; im.pigs.push(p); }
+  } else if (kind === 'wasser'){
+    im.name = 'Wasserfass'; im.L = 2.8; im.water = 0; im.wcap = 60;
+    const tk = cyl(1.0, 1.0, 3.2, 0x2d6fb7, 0, 1.65, -0.3, g, 16); tk.rotation.x = Math.PI/2;
+    box(0.4, 0.3, 0.4, 0xf2b705, 0, 2.75, -0.3, g); box(2.8, 0.12, 0.25, dark, 0, 0.55, -1.95, g); drawbar(2.8, g);
+    wheel(0.6, 0.35, -1.2, -0.3, g, 8); wheel(0.6, 0.35, 1.2, -0.3, g, 8);
   } else {
     im.name = 'Anhänger'; im.L = 3.6; im.cargo = {type:null, amount:0}; im.cap = 6000;
     im.accepts = ['weizen','mais','kartoffeln','karotten','erdbeeren','kuerbis','sonnenblumen','mehl','oel'];
@@ -990,6 +1038,7 @@ makeImpl('pflug', 12, -10, Math.PI/2);
 makeImpl('saat', 17, -10, Math.PI/2);
 makeImpl('presse', 23, -10, Math.PI/2);
 const animalTrailer = makeImpl('tier', 29, -10, Math.PI/2);
+makeImpl('wasser', 36, -10, Math.PI/2);
 const hitchers = [tractorV, pickupV, shopCars[1]];
 
 // Gegenstände für den Gabelstapler (Strohballen, Bretter-Paletten)
@@ -1162,9 +1211,10 @@ function detach(){
   v.impl.att = null; v.impl = null; setHint('Abgekoppelt.', 1500);
 }
 function cycleSeed(){
-  if (!(driving && driving.impl && driving.impl.kind === 'saat')) return;
-  const al = SEASONS[season].seeds; if (!al.length){ setHint('Im Winter kann man nichts säen ❄️', 2000); return; }
-  seedIdx = SEEDS.indexOf(al[(al.indexOf(SEEDS[seedIdx]) + 1) % al.length]); setHint('Saatgut: ' + CROPS[SEEDS[seedIdx]].name, 1500);
+  const machine = driving && driving.impl && driving.impl.kind === 'saat';
+  if (driving && !machine) return;
+  const al = SEASONS[season].seeds.filter(k => (inv.seeds[k] || 0) > 0); if (!al.length){ setHint(SEASONS[season].seeds.length ? 'Du hast kein passendes Saatgut. Kauf welches im Shop 🛒' : 'Im Winter kann man nichts säen ❄️', 2500); return; }
+  seedIdx = SEEDS.indexOf(al[(al.indexOf(SEEDS[seedIdx]) + 1) % al.length]); setHint(`Saatgut: ${CROPS[SEEDS[seedIdx]].name} (${inv.seeds[SEEDS[seedIdx]]})`, 1500);
 }
 function placeImpl(im, snap){
   const v = im.att, h = v.g.rotation.y;
@@ -1184,8 +1234,8 @@ function holdersOf(v){
 }
 function allHolderTargets(except){
   const out = [];
-  for (const v of vehicles) if (v.hold && v !== except) out.push({h:v.hold, pos:v.g.position, label:v.name});
-  for (const im of impls) if (im.cargo) out.push({h:im, pos:im.g.position, label:im.name});
+  for (const v of vehicles) if (v.hold && v !== except && v.g.visible) out.push({h:v.hold, pos:v.g.position, label:v.name});
+  for (const im of impls) if (im.cargo && im.g.visible) out.push({h:im, pos:im.g.position, label:im.name});
   return out;
 }
 const canTake = (h, type) => h.accepts.includes(type) && (!h.cargo.amount || h.cargo.type === type) && h.cargo.amount < h.cap;
@@ -1209,26 +1259,17 @@ function actions(){
   const add = (icon, label, run, off) => list.push({icon, label, run, off});
   if (!driving){
     const pp = player.position;
-    for (const v of vehicles) if (dist2(pp, v.g.position) < v.r + 2.2){
+    for (const v of vehicles) if (v.g.visible && dist2(pp, v.g.position) < v.r + 2.2){
       if (v.owned) add(v.icon, v.animal ? 'Aufsteigen' : 'Einsteigen', () => enterVehicle(v));
-      else if (money >= v.price) add('🛒', `Kaufen ${v.price} €`, () => { money -= v.price; showMoney(); v.owned = true; v.label.sp.visible = false; ding(); track('auto'); setHint(`Juhu! Der ${v.name} gehört jetzt dir! 🚗`, 3500); });
-      else add('🔒', `${v.price} €`, () => setHint(`Dir fehlen noch ${v.price - money} €. Verdien Geld mit Ernte, Holz und Tieren!`, 3000), true);
+      else add('🛒', `${v.price} € (Shop)`, () => openShop('maschinen'));
     }
-    if (near(PLACES.trough, pp) && !cowsFed) add('🌾', 'Kühe füttern', () => {
-      cowsFed = true; cowsFedAt = now(); P.kuehe = 1; cows.forEach(c => c.milked = false); hay.visible = true; ding();
-      setHint(`Mampf! In ${MILK_DELAY} Sekunden kannst du die Kühe melken.`, 3500); });
+    footActions(pp, add);
     for (const c of cows) if (dist2(pp, c.g.position) < 2.6 && cowReady(c)) { add('🥛', 'Kuh melken', () => {
-      c.milked = true; bag.milch++; ding(); setHint(`Milch gemolken! Du hast ${bag.milch} Kannen. Verkauf sie im Hofladen 🥛`, 3000); if (cows.every(k => k.milked)){ cowsFed = false; hay.visible = false; } }); break; }
-    if (near(PLACES.feeder, pp) && henFood === 0 && eggsInNest === 0) add('🌽', 'Hühner füttern', () => {
-      henFood = 6; nextEggAt = now() + EGG_EVERY; grain.visible = true; ding(); setHint('Gack gack! Bald gibt es Eier im Nest.', 3000); });
-    if (near(PLACES.nest, pp) && eggsInNest > 0) add('🥚', `Eier sammeln (${eggsInNest})`, () => { const n = eggsInNest; eggsInNest = 0; earn(n*seasonBonus('eier'), `${n} Eier gesammelt! 🥚`); });
-    if (near(PLACES.pigTrough, pp) && !pigFedAt) add('🌽', 'Schweine füttern', () => {
-      pigFedAt = now(); pigFood.visible = true; ding(); setHint('Grunz! Bald gibt es kleine Ferkel.', 3000); });
-    if (near(PLACES.goatTrough, pp) && !goatsFed) add('🌾', 'Ziegen füttern', () => {
-      goatsFed = true; goatsFedAt = now(); goats.forEach(g => g.milked = false); goatFood.visible = true; ding(); setHint('Mäh! Bald kannst du die Ziegen melken.', 3000); });
+      c.milkAt = now() + 60; bag.milch++; ding(); setHint(`Milch gemolken! Du hast ${bag.milch} Kannen. Verkauf sie im Hofladen 🥛`, 3000); }); break; }
+    if (near(PLACES.nest, pp) && eggsInNest > 0) add('🥚', `Eier sammeln (${eggsInNest})`, () => { const n = eggsInNest; eggsInNest = 0; earn(n*seasonBonus('eier'), `${n} Eier gesammelt! 🥚`); track('eier', n); });
     for (const g of goats) if (dist2(pp, g.g.position) < 2.2 && goatReady(g)) { add('🥛', 'Ziege melken', () => {
-      g.milked = true; bag.milch++; ding(); setHint(`Ziegenmilch! Du hast ${bag.milch} Kannen. Verkauf sie im Hofladen 🥛`, 3000); if (goats.every(k => k.milked)){ goatsFed = false; goatFood.visible = false; } }); break; }
-    for (const s of sheep) if (dist2(pp, s.g.position) < 2.4 && now() > s.woolAt) { add('✂️', 'Schaf scheren', () => {
+      g.milkAt = now() + 60; bag.milch++; ding(); setHint(`Ziegenmilch! Du hast ${bag.milch} Kannen. Verkauf sie im Hofladen 🥛`, 3000); }); break; }
+    for (const s of sheep) if (dist2(pp, s.g.position) < 2.4 && now() > s.woolAt && groupOk('schaf')) { add('✂️', 'Schaf scheren', () => {
       s.woolAt = now() + 60; s.g.userData.wool.scale.set(0.8, 0.85, 0.85); earn(6*seasonBonus('wolle'), 'Weiche Wolle! 🧶'); }); break; }
     if (dist2(pp, dog.g.position) < 2) add('🐶', 'Hund streicheln', () => { floatEmoji('❤️', dog.g.position.x, 1.8, dog.g.position.z); beep([520, 600], 0.25, 0.1, 'triangle'); });
     if (dist2(pp, cat.g.position) < 2) add('🐱', 'Katze streicheln', () => { floatEmoji('❤️', cat.g.position.x, 1.5, cat.g.position.z); beep([880, 700], 0.35, 0.08, 'sine'); cat.wait = 4; cat.target = null; });
@@ -1243,14 +1284,15 @@ function actions(){
     for (const f of forage) if (season !== 3 && dist2(pp, f) < 2){ add(f.kind === 'pilz' ? '🍄' : '🫐', f.kind === 'pilz' ? 'Pilze sammeln' : 'Beeren pflücken', () => {
       scene.remove(f.g); forage.splice(forage.indexOf(f), 1); earn(3, f.kind === 'pilz' ? 'Leckere Pilze! 🍄' : 'Süße Beeren! 🫐'); track('pilze'); }); break; }
     { let best = null, bd = 2.6; for (const t of trees) if (!t.felled && !t.growing){ const d = dist2(pp, t); if (d < bd){ bd = d; best = t; } }
-      if (best){ const saw = chainsaw && toolSel === 'saege';
+      if (best && !forestOwned(best.x, best.z)) add('🏷️', 'Fremder Wald', () => { setHint('Dieser Wald gehört dir nicht. Kauf ihn im Shop 🛒', 3000); openShop('land'); }, true);
+      else if (best){ const saw = chainsaw && toolSel === 'saege';
         add(saw ? '⛓️' : '🪓', best.sick ? 'Kranken Baum fällen' : saw ? 'Baum sägen' : `Baum hacken${best.hp ? ' (' + best.hp + ')' : ''}`, () => {
           best.hp = (best.hp || 3) - (saw ? 3 : 1); beep(saw ? [140, 160] : [220], saw ? 0.5 : 0.12, 0.08, saw ? 'sawtooth' : 'square');
           if (best.hp <= 0){ const a = player.rotation.y; fellTree(best, a + Math.PI/2); makeItem('stamm', best.x + Math.sin(a)*2, best.z + Math.cos(a)*2).g.rotation.y = a + Math.PI/2;
             setHint('Baum gefällt! Hack den Stamm zu Brennholz oder bring ihn mit dem Gabelstapler weg.', 3500); } }); } }
     for (const it of items) if (it.kind === 'stamm' && dist2(pp, it.g.position) < 2.4){ add('🪓', 'Brennholz hacken', () => {
-      removeItem(it); scene.remove(it.g); makeItem('brennholz', it.g.position.x, it.g.position.z); track('brennholz'); beep([240, 200], 0.2, 0.08); setHint('Brennholz gemacht! Verkauf es im Baumarkt oder Supermarkt 🔥', 3000); }); break; }
-    if (pp.x < -40 && planted < 80 && !blocked(pp.x, pp.z)) add('🌱', 'Baum pflanzen', () => { plantTree(pp.x, pp.z + 0.01); track('pflanzen'); ding(); setHint('Baum gepflanzt! Er wächst jetzt langsam 🌱', 2500); });
+      removeItem(it); scene.remove(it.g); inv.holz += 3; track('holz', 3); beep([240, 200], 0.2, 0.08); setHint(`3 Bündel Brennholz! Du hast ${inv.holz}. Verkauf sie im Hofladen 🔥`, 3000); }); break; }
+    if (pp.x < -40 && planted < 80 && forestOwned(pp.x, pp.z) && !blocked(pp.x, pp.z)) add('🌱', 'Baum pflanzen', () => { plantTree(pp.x, pp.z + 0.01); track('pflanzen'); ding(); setHint('Baum gepflanzt! Er wächst jetzt langsam 🌱', 2500); });
     return list;
   }
   const v = driving;
@@ -1260,9 +1302,9 @@ function actions(){
   }
   if (v === harvV && v.hold.cargo.amount < v.hold.cap){
     const p = fwd(v, 3.5); let best = null, bd = 4.5;
-    for (const t of trees) if (!t.felled && !t.growing){ const d = dist2(p, t); if (d < bd){ bd = d; best = t; } }
-    if (best) add('🪓', 'Baum fällen', () => {
-      fellTree(best, v.g.rotation.y + Math.PI/2); v.hold.cargo.type = 'stamm'; v.hold.cargo.amount++; stats.logs++;
+    for (const t of trees) if (!t.felled && !t.growing && forestOwned(t.x, t.z)){ const d = dist2(p, t); if (d < bd){ bd = d; best = t; } }
+    if (best && v.cond > 0) add('🪓', 'Baum fällen', () => {
+      wear(v, 1.5); fellTree(best, v.g.rotation.y + Math.PI/2); v.hold.cargo.type = 'stamm'; v.hold.cargo.amount++; stats.logs++;
       setHint(`Baum gefällt! ${v.hold.cargo.amount} von ${v.hold.cap} Stämmen geladen.`, 2500); });
   }
   if (v === forkV){
@@ -1276,7 +1318,7 @@ function actions(){
       const kind = v.carry.kind;
       for (const t of allHolderTargets(v)) if (dist2(p, t.pos) < 4 && canTake(t.h, kind)){
         add('⬇️', `In ${t.label} laden`, () => { t.h.cargo.type = kind; t.h.cargo.amount++; v.forks.remove(v.carry.g); v.carry = null; ding(); }); break; }
-      for (const k in PLACES){ const pl = PLACES[k]; if (pl.process && pl.process[kind] && near(pl, v.g.position)){
+      for (const k in PLACES){ const pl = PLACES[k]; if (pl.process && pl.process[kind] && near(pl, v.g.position) && (pl !== PLACES.holzspalter || B.holzspalter)){
         add('⬇️', `In ${pl.name}`, () => { v.forks.remove(v.carry.g); v.carry = null; (pl === PLACES.holzspalter ? spalter : saw).logs++; ding(); }); break; } }
       for (const k in PLACES){ const pl = PLACES[k]; if (pl.buys && pl.buys[kind] && near(pl, v.g.position)){
         add('💰', `An ${pl.name} verkaufen`, () => { v.forks.remove(v.carry.g); v.carry = null; earn(pl.buys[kind]*seasonBonus(kind), `${GOODS[kind].name} an ${pl.name} verkauft!`);
@@ -1289,7 +1331,7 @@ function actions(){
     if (c.amount) for (const k in PLACES){
       const pl = PLACES[k]; if (!near(pl, pos)) continue;
       if (pl.buys && pl.buys[c.type]) add('💰', `${GOODS[c.type].name} verkaufen`, () => sellAt(pl, h));
-      if (pl.process && pl.process[c.type]) add('⬇️', `${GOODS[c.type].name} abladen`, () => {
+      if (pl.process && pl.process[c.type] && (pl !== PLACES.holzspalter || B.holzspalter)) add('⬇️', `${GOODS[c.type].name} abladen`, () => {
         if (pl === PLACES.muehle){ if (c.type === 'weizen') track('weizen', c.amount); mill.input[c.type] = (mill.input[c.type] || 0) + c.amount; setHint('Die Mühle mahlt! Gleich kannst du abholen.', 3000); }
         else if (pl === PLACES.holzspalter){ spalter.logs += c.amount; setHint('Der Holzspalter macht Brennholz!', 3000); }
         else { saw.logs += c.amount; setHint('Das Sägewerk sägt Bretter! Hol sie mit dem Gabelstapler.', 3500); }
@@ -1303,14 +1345,16 @@ function actions(){
         let n = 0; while (pigs.length > 2 && c.amount < h.cap){ const p = pigs.pop(); scene.remove(p.g); animals.splice(animals.indexOf(p), 1); c.amount++; n++; }
         c.type = 'schweine'; ding(); setHint(`${n} Schweine im Anhänger. Ab zum Metzger in der Stadt!`, 3500); });
   }
-  if (hitchers.includes(v) && !v.impl) for (const m of impls) if (!m.att && dist2(v.g.position, m.g.position) < 5.5)
+  if (v.impl && v.impl.kind === 'wasser' && dist2(PLACES.brunnen, v.g.position) < 9 && v.impl.water < v.impl.wcap)
+    add('💧', 'Wasserfass füllen', () => { v.impl.water = v.impl.wcap; beep([400, 500, 600], 0.4, 0.06, 'sine'); setHint('Wasserfass voll! Fahr über die Felder zum Gießen 💧', 3000); });
+  if (hitchers.includes(v) && !v.impl) for (const m of impls) if (!m.att && m.g.visible && dist2(v.g.position, m.g.position) < 5.5)
     { add('🔗', 'Ankoppeln: ' + m.name, () => attach(v, m)); break; }
   return list;
 }
 let acts = [];
 function doAction(i){ const a = acts[i]; if (a) a.run(); }
-const cowReady = c => cowsFed && !c.milked && now() - cowsFedAt > MILK_DELAY;
-const goatReady = g => goatsFed && !g.milked && now() - goatsFedAt > MILK_DELAY;
+const cowReady = c => groupOk('kuh') && now() > c.milkAt;
+const goatReady = g => groupOk('ziege') && now() > g.milkAt;
 
 $('actBtn').addEventListener('pointerdown', e => { e.preventDefault(); doAction(0); });
 $('act2Btn').addEventListener('pointerdown', e => { e.preventDefault(); doAction(1); });
@@ -1323,6 +1367,7 @@ const bag = {milch:0};
 
 // ---------- Fahren und Arbeiten ----------
 function driveVehicle(v, dt, dir){
+  if (v.cond !== undefined && v.cond <= 0){ if (dir.m > 0.15) brokenHint(v); dir = {x:0, z:0, m:0}; }
   let target = 0, turn = 0; const h = v.g.rotation.y;
   if (dir.m > 0.15){
     const tA = Math.atan2(dir.x, dir.z), d = angDiff(tA, h);
@@ -1339,8 +1384,9 @@ function driveVehicle(v, dt, dir){
   v.g.rotation.y += clamp(turn*3, -1.7, 1.7) * dt * grip;
   const nh = v.g.rotation.y, p = v.g.position;
   p.x += Math.sin(nh) * v.speed * dt; p.z += Math.cos(nh) * v.speed * dt;
+  if (v === driving && v.cond !== undefined){ const m = Math.abs(v.speed)*dt; wear(v, m*0.02); if (v.impl) wear(v.impl, m*0.01); }
   let hit = resolve(p, v.r);
-  for (const o of vehicles) if (o !== v && push(p, o.g.position.x, o.g.position.z, v.r + o.r)) hit = true;
+  for (const o of vehicles) if (o !== v && o.g.visible && push(p, o.g.position.x, o.g.position.z, v.r + o.r)) hit = true;
   if (hit) v.speed *= 0.6;
   const sv = clamp(turn, -0.55, 0.55) * (v.rev ? -1 : 1) * v.steerSign;
   v.steer.forEach(s => s.rotation.y += (sv - s.rotation.y) * Math.min(1, dt*8));
@@ -1353,15 +1399,22 @@ let fullWarnAt = 0;
 function work(v){
   if (v.speed < 0.5) return;
   const im = v.impl;
-  if (im && (im.kind === 'pflug' || im.kind === 'saat' || im.kind === 'presse')){
+  if (im && (im.kind === 'pflug' || im.kind === 'saat' || im.kind === 'presse' || im.kind === 'wasser')){
+    if (im.cond <= 0){ brokenHint(im); return; }
     const ih = im.g.rotation.y;
     for (const lx of [-1.5, -0.5, 0.5, 1.5]){
       const cell = cellAt(im.g.position.x + Math.cos(ih)*lx, im.g.position.z - Math.sin(ih)*lx);
-      if (!cell) continue;
-      if (im.kind === 'pflug' && cell.state === 0){ cell.state = 1; cell.crop = null; cell.straw = false; drawCell(cell); }
-      else if (im.kind === 'saat' && cell.state === 1 && SEASONS[season].seeds.length){ cell.state = 2; cell.crop = SEEDS[seedIdx]; cell.t0 = growT; cell.q = 0; drawCell(cell); cellVisual(cell); }
+      if (!cell || !cell.f.owned) continue;
+      if (im.kind === 'pflug' && cell.state === 0){ cell.state = 1; cell.crop = null; cell.straw = false; drawCell(cell); wear(im, 0.05); }
+      else if (im.kind === 'saat' && cell.state === 1 && SEASONS[season].seeds.includes(SEEDS[seedIdx])){
+        const sd = SEEDS[seedIdx];
+        if (!(inv.seeds[sd] > 0)){ if (now() > fullWarnAt){ fullWarnAt = now() + 4; setHint(`Kein ${CROPS[sd].name}-Saatgut mehr! Kauf welches im Shop 🛒 oder wechsel die Saat.`, 3500); } continue; }
+        inv.seeds[sd]--; cell.state = 2; cell.crop = sd; cell.t0 = growT; cell.q = 0; cell.water = 0; drawCell(cell); cellVisual(cell); wear(im, 0.05); }
+      else if (im.kind === 'wasser' && cell.state === 2 && !(cell.water > 0.5)){
+        if (im.water <= 0){ if (now() > fullWarnAt){ fullWarnAt = now() + 4; setHint('Das Wasserfass ist leer! Füll es am Brunnen beim Garten 💧', 3500); } continue; }
+        im.water--; const was = !(cell.water > 0); cell.water = 1; if (was) drawCell(cell); wear(im, 0.03); }
       else if (im.kind === 'presse' && cell.state === 0 && cell.straw){
-        cell.straw = false; drawCell(cell); im.straw++;
+        cell.straw = false; drawCell(cell); im.straw++; wear(im, 0.05);
         if (im.straw >= 5){ im.straw = 0; const b = makeItem('ballen', im.g.position.x - Math.sin(ih)*2.2, im.g.position.z - Math.cos(ih)*2.2); b.g.rotation.y = ih; beep([300,200], 0.3, 0.1); }
       }
     }
@@ -1370,13 +1423,13 @@ function work(v){
     const h = v.g.rotation.y, p = v.g.position, t = v.hold.cargo;
     for (const lx of [-2.3, -1.15, 0, 1.15, 2.3]){
       const cell = cellAt(p.x + Math.cos(h)*lx + Math.sin(h)*3.6, p.z - Math.sin(h)*lx + Math.cos(h)*3.6);
-      if (!cell || cell.state !== 3) continue;
+      if (!cell || cell.state !== 3 || !cell.f.owned) continue;
       const a = CROPS[cell.crop].kg;
       if ((t.amount && t.type !== cell.crop) || t.amount + a > v.hold.cap){
         if (now() > fullWarnAt){ fullWarnAt = now() + 4; setHint(t.amount + a > v.hold.cap ? 'Tank voll! Fahr zum Anhänger oder verkaufen.' : `Erst die ${GOODS[t.type].name} abladen!`, 3000); }
         continue;
       }
-      t.type = cell.crop; t.amount += a; stats.harvested += a;
+      t.type = cell.crop; t.amount += a; stats.harvested += a; wear(v, 0.04);
       cell.straw = cell.crop === 'weizen'; cell.state = 0; cell.crop = null; drawCell(cell); cellVisual(cell);
     }
   }
@@ -1394,7 +1447,7 @@ function updateWalk(dt, dir){
   legL.rotation.x = sw; legR.rotation.x = -sw; armL.rotation.x = -sw*0.8; armR.rotation.x = sw*0.8;
   p.y = Math.abs(Math.sin(walkPhase)) * 0.08;
   resolve(p, 0.45);
-  for (const v of vehicles) push(p, v.g.position.x, v.g.position.z, v.r + 0.3);
+  for (const v of vehicles) if (v.g.visible) push(p, v.g.position.x, v.g.position.z, v.r + 0.3);
   for (const c of cows) push(p, c.g.position.x, c.g.position.z, 1.1);
 }
 
@@ -1440,18 +1493,9 @@ function updateAnimals(dt, t){
   const bob = Math.sin(t*4)*0.15;
   cows.forEach(c => { c.icon.visible = cowReady(c); c.icon.position.set(c.g.position.x, 3 + bob, c.g.position.z); });
   goats.forEach(g => { g.icon.visible = goatReady(g); g.icon.position.set(g.g.position.x, 2.6 + bob, g.g.position.z); });
-  sheep.forEach(s => { const ready = t > s.woolAt; s.icon.visible = ready; s.icon.position.set(s.g.position.x, 2.6 + bob, s.g.position.z); if (ready) s.g.userData.wool.scale.set(1,1,1); });
-  troughIcon.visible = !cowsFed; troughIcon.position.set(PLACES.trough.x + 0.8, 2.3 + bob, PLACES.trough.z);
-  feederIcon.visible = henFood === 0 && eggsInNest === 0; feederIcon.position.set(PLACES.feeder.x, 2.1 + bob, PLACES.feeder.z);
-  pigIcon.visible = !pigFedAt; pigIcon.position.set(PLACES.pigTrough.x, 2.3 + bob, PLACES.pigTrough.z);
-  goatIcon.visible = !goatsFed; goatIcon.position.set(PLACES.goatTrough.x, 2.3 + bob, PLACES.goatTrough.z);
-  if (henFood > 0 && t > nextEggAt && eggsInNest < 6){ eggsInNest++; henFood--; nextEggAt = t + EGG_EVERY; if (!henFood) grain.visible = false; }
+  sheep.forEach(s => { if (!groupOk('schaf')) s.woolAt = Math.max(s.woolAt, t + 0.5); const ready = t > s.woolAt; s.icon.visible = ready; s.icon.position.set(s.g.position.x, 2.6 + bob, s.g.position.z); if (ready) s.g.userData.wool.scale.set(1,1,1); });
+  updateCare(dt, t);
   eggs.forEach((e,i) => e.visible = i < eggsInNest);
-  if (pigFedAt && t - pigFedAt > 25){
-    pigFedAt = 0; pigFood.visible = false;
-    for (let i=0;i<2 && pigs.length < 7;i++){ const p = makeAnimal('pig', -11 + i, -57, PIG_B); p.g.scale.setScalar(0.6); p.grow = t; pigs.push(p); }
-    setHint('Es gibt neue Ferkel! 🐷', 3000);
-  }
   pigs.forEach(p => { if (p.grow){ const k = clamp((t - p.grow)/40, 0, 1); p.g.scale.setScalar(0.6 + 0.4*k); if (k >= 1) p.grow = 0; } });
   appleTrees.forEach(a => { const v = t > a.readyAt && season !== 3; if (a.apples[0].visible !== v) a.apples.forEach(m => m.visible = v); });
 }
@@ -1460,24 +1504,30 @@ function updateAnimals(dt, t){
 const P = {}; // Fortschritt-Zähler
 function track(id, n=1){ P[id] = (P[id] || 0) + n; }
 const TASKS = [
-  {id:'weizen', text:'Bring 500 kg Weizen zur Mühle', goal:500, money:50, xp:40},
-  {id:'milch', text:'Füttere die Kühe und verkaufe 5 Milch im Hofladen', goal:5, money:40, xp:40, prog:() => P.kuehe ? Math.min(P.milch || 0, 5) : 0},
+  {id:'hacken', text:'Hacke 6 Beete in deinem Garten beim Hofladen ⛏️', goal:6, money:15, xp:30},
+  {id:'saeen', text:'Säe Weizen oder Kartoffeln in 6 Beete 🌱', goal:6, money:15, xp:30},
+  {id:'giessen', text:'Gieße 6 Beete (Gießkanne am Brunnen füllen) 💧', goal:6, money:15, xp:30},
+  {id:'eier', text:'Füttere und tränke die Hühner und sammle 6 Eier 🥚', goal:6, money:20, xp:30},
+  {id:'ernte', text:'Ernte 6 Beete mit der Sense 🌾', goal:6, money:20, xp:40},
+  {id:'verkauf', text:'Verkauf deine Ernte am Silo oder im Hofladen 💰', goal:1, money:20, xp:30},
+  {id:'holz', text:'Fäll Bäume im Hofwald und mach 9 Bündel Brennholz 🪵', goal:9, money:30, xp:40},
+  {id:'kauf', text:'Kauf neues Saatgut oder Futter im Shop 🛒', goal:1, money:10, xp:20},
+  {id:'traktor', text:'Spar Geld und kauf dir einen Traktor 🚜', goal:1, money:60, xp:60},
+  {id:'feld', text:'Kauf ein neues Feld oder ein Waldstück 🗺️', goal:1, money:60, xp:60},
+  {id:'wartung', text:'Warte eine Maschine 🔧', goal:1, money:20, xp:30},
+  {id:'tier', text:'Kauf einen Stall und ein neues Tier 🐄', goal:1, money:40, xp:50},
+  {id:'weizen', text:'Bring 1000 kg Weizen zur Mühle', goal:1000, money:50, xp:50},
+  {id:'milch', text:'Verkaufe 5 Kannen Milch im Hofladen 🥛', goal:5, money:40, xp:40},
   {id:'baeume', text:'Fälle 5 Bäume und pflanze 5 neue', goal:10, money:50, xp:40, prog:() => Math.min(P.faellen || 0, 5) + Math.min(P.pflanzen || 0, 5)},
+  {id:'brot', text:'Bring 1000 kg Mehl zur Bäckerei', goal:1000, money:80, xp:60},
   {id:'pilze', text:'Sammle 8 Pilze oder Beeren im Wald', goal:8, money:30, xp:30},
   {id:'krank', text:'Finde 2 kranke Bäume (braune Nadeln)', goal:2, money:40, xp:40},
-  {id:'brennholz', text:'Mach 3 Stapel Brennholz', goal:3, money:40, xp:40},
-  {id:'brot', text:'Bring 1000 kg Mehl zur Bäckerei', goal:1000, money:80, xp:60},
   {id:'feuer', text:'Lösche einen Waldbrand', goal:1, money:60, xp:60},
   {id:'schweine', text:'Bring 3 Schweine zum Metzger', goal:3, money:60, xp:50},
   {id:'bretter', text:'Verkaufe 4 Paletten Bretter im Baumarkt', goal:4, money:60, xp:50},
   {id:'auto', text:'Kauf dir ein Auto beim Autohändler', goal:1, money:50, xp:60},
 ];
-const LEVEL_REWARDS = {
-  2:['Kettensäge freigeschaltet! Damit fällst du Bäume mit einem Schnitt ⛓️', () => { chainsaw = true; toolSel = 'saege'; }],
-  3:['Großer Anhänger! Er fasst jetzt 10.000 kg', () => { trailer.cap = 10000; }],
-  4:['Größerer Tank für den Mähdrescher: 5000 kg', () => { combineV.hold.cap = 5000; }],
-  5:['Dein Traktor fährt jetzt schneller 🚜', () => { tractorV.max = 14; }],
-};
+const LEVEL_REWARDS = {};
 let xp = 0, level = 1, chainsaw = false, toolSel = 'axt';
 const done = new Set();
 const progOf = tk => Math.min(tk.goal, tk.prog ? tk.prog() : (P[tk.id] || 0));
@@ -1499,12 +1549,18 @@ function arrowTo(x, z){ const p = driving ? driving.g.position : player.position
 function hintLine(){
   const tk = combineV.hold.cargo, c = trailer.cargo;
   if (fire) return `🔥 <b>Waldbrand!</b> Lauf hin und lösch ihn ${arrowTo(fire.x, fire.z)}`;
+  for (const k in GROUPS){ const G = GROUPS[k]; if (!G.arr().length) continue;
+    if (G.health < 35) return `🤒 <b>Deine ${G.name} sind krank!</b> Ruf den Tierarzt im Shop 🛒`;
+    if (G.food < 20 || G.water < 20) return `⚠️ <b>Deine ${G.name} haben ${G.food < 20 ? 'Hunger' : 'Durst'}!</b> ${arrowTo(G.place.x, G.place.z)}`; }
+  if (driving && driving.cond !== undefined && driving.cond < 20) return `🔧 <b>${driving.name}: ${Math.round(driving.cond)}%</b> Steig aus und warte die Maschine`;
+  if (!P.hacken) return `<b>Geh zu deinem Garten</b> beim Hofladen ${arrowTo(47, -33)}`;
+  if (inv.water === 0 && cells.some(c => c.f.owned && c.state === 2 && !(c.water > 0))) return `💧 <b>Füll die Gießkanne am Brunnen</b> ${arrowTo(47, -41.5)}`;
+  if (bagLoad() >= inv.bagCap*0.9) return `🎒 <b>Rucksack voll!</b> Verkauf am Silo oder im Hofladen`;
   if (c.type === 'mehl') return `<b>Bring das Mehl zur Bäckerei</b> ${arrowTo(64, 46)}`;
   if (mill.out.mehl >= 1 || (mill.input.weizen || 0) > 0) return `<b>Hol das Mehl an der Mühle ab</b> ${arrowTo(64, -26)}`;
   if (c.type === 'weizen') return trailer.att ? `<b>Fahr zur Mühle</b> ${arrowTo(64, -26)}` : '<b>Kopple den Anhänger an den Traktor</b> und bring den Weizen zur Mühle';
   if (tk.amount) return '<b>Fahr mit dem Mähdrescher zum Anhänger</b> und lade ab';
   if (season === 3) return '❄️ Winter: Nichts wächst. Milch, Eier, Wolle und Brennholz bringen mehr Geld.';
-  if (!P.weizen && fields[0].cells.some(x => x.state === 3)) return '<b>Steig in den Mähdrescher</b> und ernte das goldene Weizenfeld';
   return '';
 }
 function renderTasks(){
@@ -1524,7 +1580,7 @@ const SEASONS = [
   {name:'Herbst',   icon:'🍂', tint:0xe2c27c, leaf:0xe08a2a, apple:0xd9902e, sky:0xb8cfdc, seeds:['weizen','kartoffeln','kuerbis']},
   {name:'Winter',   icon:'❄️', tint:0xffffff, leaf:0xe6edf2, apple:0xe6edf2, sky:0xc9dbe6, seeds:[]},
 ];
-let clock = DAY_LEN*8/24, day = 1, season = 0;
+let clock = DAY_LEN*8/24, day = 1, season = 0, rain = false;
 const seasonBonus = kind => season === 3 && ['milch','eier','wolle','brennholz'].includes(kind) ? 1.5 : 1;
 const snowTex = canvasTex(256, (g,s) => { g.fillStyle = '#eef3f6'; g.fillRect(0,0,s,s);
   for (let i=0;i<900;i++){ g.fillStyle = rnd()<.5 ? '#dfe8ee' : '#ffffff'; g.fillRect(rnd()*s, rnd()*s, 2+rnd()*3, 2+rnd()*3); } }, 65);
@@ -1532,13 +1588,14 @@ const SN = 600, snowPos = new Float32Array(SN*3);
 for (let i=0;i<SN;i++){ snowPos[i*3] = (rnd()-0.5)*70; snowPos[i*3+1] = rnd()*30; snowPos[i*3+2] = (rnd()-0.5)*70; }
 const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
 const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({color:0xffffff, size:0.28})); snow.visible = false; snow.frustumCulled = false; scene.add(snow);
+function applyWeather(){ snow.visible = season === 3 || rain; snow.material.color.setHex(season === 3 ? 0xffffff : 0xa9cbff); snow.material.size = season === 3 ? 0.28 : 0.16; }
 function applySeason(){
   const S = SEASONS[season];
   ground.material.map = season === 3 ? snowTex : grassTex; ground.material.color.setHex(S.tint); ground.material.needsUpdate = true;
   leafColor = S.leaf; trees.forEach(t => { if (!t.fir) paintTree(t); });
   appleTrees.forEach(a => a.cr.material = mat(S.apple));
   if (S.seeds.length && !S.seeds.includes(SEEDS[seedIdx])) seedIdx = SEEDS.indexOf(S.seeds[0]);
-  snow.visible = season === 3; forage.forEach(f => f.g.visible = season !== 3); decoIMs.forEach((im, i) => im.visible = season !== 3 && !(i === 1 && season === 2));
+  applyWeather(); forage.forEach(f => f.g.visible = season !== 3); decoIMs.forEach((im, i) => im.visible = season !== 3 && !(i === 1 && season === 2));
 }
 const skyC = new THREE.Color(), nightSky = new THREE.Color(0x1f2d4a), duskC = new THREE.Color(0xf0a878), sunDay = new THREE.Color(0xffefd2), sunNight = new THREE.Color(0x8fa6e0);
 function updateSky(dt){
@@ -1548,14 +1605,16 @@ function updateSky(dt){
       const ns = Math.floor((day-1)/SEASON_DAYS) % 4;
       if (ns !== season){ season = ns; applySeason(); setHint(`${SEASONS[season].icon} Jetzt ist ${SEASONS[season].name}!` + (season === 3 ? ' Nichts wächst, aber Tierprodukte und Brennholz bringen mehr Geld.' : ' Neues Saatgut ist da.'), 5500); }
       else setHint(`🌅 Guten Morgen! Tag ${day} beginnt.`, 2500);
+      rain = season !== 3 && Math.random() < 0.3; applyWeather(); if (rain) setTimeout(() => setHint('🌧️ Heute regnet es. Der Regen gießt deine Felder!', 3500), 2700);
     }
     if (season !== 3) growT += dt;
   }
   const hr = clock/DAY_LEN*24, sH = Math.sin((hr-6)/12*Math.PI);
   const dayF = clamp((sH + 0.12)/0.45, 0, 1), dusk = Math.exp(-((sH/0.22)**2));
-  sun.intensity = 0.14 + 0.86*dayF; hemi.intensity = 0.32 + 0.43*dayF;
+  sun.intensity = (0.14 + 0.86*dayF) * (rain ? 0.55 : 1); hemi.intensity = 0.32 + 0.43*dayF;
   sun.color.copy(sunNight).lerp(sunDay, dayF);
   skyC.copy(nightSky).lerp(tmpC.setHex(SEASONS[season].sky), dayF).lerp(duskC, dusk*0.45);
+  if (rain) skyC.lerp(tmpC.setHex(0x8b97a2), 0.45);
   scene.background.copy(skyC); scene.fog.color.copy(skyC);
   lamp.intensity = (1 - dayF)*1.4; windowMat.emissive.setRGB(1.0*(1 - dayF), 0.78*(1 - dayF), 0.42*(1 - dayF));
   return hr;
@@ -1573,7 +1632,7 @@ function updateFill(m, h){ const c = h.cargo; m.visible = c.amount > 0; if (!c.a
 
 function frame(ms){
   const dt = Math.min(0.05, (ms - last)/1000); last = ms; const t = ms/1000;
-  const dir = creatorOpen ? {x:0, z:0, m:0} : readDir();
+  const dir = (creatorOpen || shopOpen) ? {x:0, z:0, m:0} : readDir();
   updateSky(dt);
   if (creatorOpen) player.rotation.y += dt*0.8;
   for (const v of vehicles) driveVehicle(v, dt, v === driving ? dir : {x:0, z:0, m:0});
@@ -1611,6 +1670,8 @@ function frame(ms){
   if (slowT <= 0){
     slowT = 0.4;
     for (const c of cells) if (c.state === 2){
+      if (rain && c.water < 1){ const was = !(c.water > 0); c.water = 1; if (was) drawCell(c); }
+      if (season !== 3 && !creatorOpen){ if (c.water > 0){ c.water -= 0.4/150; if (c.water <= 0){ c.water = 0; drawCell(c); } } else c.t0 += 0.4; }
       const g = (growT - c.t0)/CROPS[c.crop].time;
       if (g >= 1){ c.state = 3; cellVisual(c); }
       else { const q = Math.floor(g*12); if (q !== c.q){ c.q = q; cellVisual(c); } }
@@ -1623,7 +1684,7 @@ function frame(ms){
     setHTML(ui.goal, renderTasks());
     checkTasks();
     { const S = SEASONS[season], hh = Math.floor(clock/DAY_LEN*24), mm = Math.floor((clock/DAY_LEN*24 - hh)*6)*10;
-      setText(ui.clock, `${S.icon} ${S.name} · Tag ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} ${hh >= 6 && hh < 20 ? '' : '🌙'}`);
+      setText(ui.clock, `${S.icon} ${S.name} · Tag ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} ${hh >= 6 && hh < 20 ? '' : '🌙'}${rain ? ' 🌧️' : ''}`);
       setHTML(ui.title, `Brunos Spiel · ${look.name.replace(/[<>&]/g, '')} <small>⭐ Level ${level} · ${xp % 100}/100</small>`); }
     if (!fire && season !== 3){ if (activeTasks().some(tk => tk.id === 'feuer') && nextFireAt > now() + 40) nextFireAt = now() + 40; if (now() > nextFireAt) startFire(); }
     if (sickCount < 3 && rnd() < 0.01) makeSick();
@@ -1641,19 +1702,22 @@ function frame(ms){
   ui.act2.hidden = !a1; if (a1){ setText(ui.act2Label, a1.label); setText(ui.act2Icon, a1.icon); }
   ui.exit.hidden = ui.horn.hidden = !driving;
   ui.detach.hidden = !(driving && driving.impl);
-  const seeding = driving && driving.impl && driving.impl.kind === 'saat';
-  ui.seed.hidden = !seeding; if (seeding) setText(ui.seedLabel, SEASONS[season].seeds.length ? CROPS[SEEDS[seedIdx]].name : 'Winter');
+  const seeding = driving && driving.impl && driving.impl.kind === 'saat', seedOpts = SEASONS[season].seeds.filter(k => (inv.seeds[k] || 0) > 0);
+  const showSeed = seeding || (!driving && !creatorOpen && seedOpts.length > 1);
+  ui.seed.hidden = !showSeed; if (showSeed) setText(ui.seedLabel, SEASONS[season].seeds.length ? `${CROPS[SEEDS[seedIdx]].name} (${inv.seeds[SEEDS[seedIdx]] || 0})` : 'Winter');
   let cg = '';
   if (driving){
     const hs = holdersOf(driving);
     if (hs.length){ const h = hs[hs.length-1].h; cg = `${h.name}: ` + (h.cargo.amount ? `${GOODS[h.cargo.type].name} ${amt(h.cargo.type, h.cargo.amount)}` : 'leer'); }
     if (driving === forkV) cg = driving.carry ? (driving.carry.kind === 'ballen' ? 'Trägt: Strohballen' : 'Trägt: Bretter-Palette') : 'Gabel: leer';
   }
+  if (driving){ if (driving.impl && driving.impl.kind === 'wasser') cg = `Wasserfass: ${driving.impl.water}/${driving.impl.wcap}`;
+    if (driving.cond !== undefined) cg = (cg ? cg + ' · ' : '') + `🔧 ${Math.max(0, Math.round(driving.cond))}%` + (driving.impl && driving.impl.cond !== undefined ? ` / ${Math.max(0, Math.round(driving.impl.cond))}%` : ''); }
+  else { const pa = [`💧 ${inv.water}/${inv.waterCap}`], ld = bagLoad(); if (ld >= 1) pa.push(`🎒 ${Math.round(ld)}/${inv.bagCap} kg`); if (inv.holz) pa.push(`🪵 ${inv.holz}`); if (bag.milch) pa.push(`🥛 ${bag.milch}`); pa.push(`🌾 ${inv.futter} Futter`); cg = pa.join(' · '); }
   ui.cargo.hidden = !cg; if (cg) setText(ui.cargo, cg);
-  if (!driving && bag.milch){ cg = `🥛 Milch: ${bag.milch} Kannen`; ui.cargo.hidden = false; setText(ui.cargo, cg); }
   ui.tool.hidden = !(chainsaw && !driving && !creatorOpen); if (chainsaw){ setText(ui.toolIcon, toolSel === 'saege' ? '⛓️' : '🪓'); setText(ui.toolLabel, toolSel === 'saege' ? 'Säge' : 'Axt'); }
   nameLabel.sp.visible = !driving; nameLabel.sp.position.set(player.position.x, 3.3, player.position.z);
-  if (snow.visible){ const a = snowGeo.attributes.position.array; for (let i=1;i<a.length;i+=3){ a[i] -= dt*2.2; if (a[i] < 0) a[i] += 30; } snowGeo.attributes.position.needsUpdate = true; snow.position.set(camLook.x, 0, camLook.z); }
+  if (snow.visible){ const a = snowGeo.attributes.position.array; for (let i=1;i<a.length;i+=3){ a[i] -= dt*(season === 3 ? 2.2 : 18); if (a[i] < 0) a[i] += 30; } snowGeo.attributes.position.needsUpdate = true; snow.position.set(camLook.x, 0, camLook.z); }
   forkV.forks.position.y += ((forkV.carry ? 0.9 : 0.25) - forkV.forks.position.y) * Math.min(1, dt*4);
 
   if (driving && engOsc && engGain){
@@ -1699,32 +1763,285 @@ function closeCreator(){
   try { localStorage.setItem('brunos-spiel-figur', JSON.stringify(look)); } catch(_) {}
   creatorOpen = false; $('creator').hidden = true; setZoom(1); nameLabel.set(look.name); applyLook();
   setHint(`Viel Spaß auf dem Hof, ${look.name}! 🚜`, 3500);
+  if (introPending){ introPending = false; showIntro(); }
 }
 $('cGo').addEventListener('click', closeCreator);
 $('figBtn').addEventListener('pointerdown', e => { e.preventDefault(); openCreator(); });
 { let saved = null; try { saved = JSON.parse(localStorage.getItem('brunos-spiel-figur') || 'null'); } catch(_) {}
   if (saved && typeof saved === 'object'){ Object.assign(look, saved); applyLook(); nameLabel.set(look.name); } else { applyLook(); openCreator(); } }
+// ---------- Aufbau: Besitz, Inventar, Shop, Tierpflege, Wartung ----------
+const inv = {seeds:{weizen:10, kartoffeln:10}, crops:{}, holz:0, futter:10, water:8, waterCap:8, bagCap:400};
+const B = {kuhstall:false, schweinestall:false, ziegenstall:false, schafstall:false, koppel:false, huehnerstall:false, holzspalter:false};
+const U = {anhaenger:false, tank:false, motor:false};
+const bagLoad = () => { let s = 0; for (const k in inv.crops) s += inv.crops[k]; return s; };
+money = 150; showMoney();
+// Brunnen beim Garten
+PLACES.brunnen = {x:47, z:-41.5, r:2.8};
+cyl(1.0, 1.1, 0.9, 0x9aa0a6, 47, 0.45, -41.5, scene, 14); cyl(0.85, 0.85, 0.1, 0x4a8fc8, 47, 0.86, -41.5, scene, 14);
+[-0.9, 0.9].forEach(x => box(0.15, 2.0, 0.15, 0x6b4a2e, 47 + x, 1.4, -41.5)); prismRoof(2.4, 2.0, 0.7, 0xb83a2b, 47, 2.4, -41.5);
+circles.push({x:47, z:-41.5, r:1.1}); makeLabel('Brunnen 💧', 47, 4.5, -41.5, 1.3);
+// Wald-Stücke
+const PARCELS = [
+  {id:'hofwald', name:'Hofwald', x0:-80, x1:-46, z0:-30, z1:20, owned:true},
+  {id:'west', name:'Wald West', desc:'Wald hinter dem Hofwald', x0:-WORLD-10, x1:-80, z0:-30, z1:20, price:500, sx:-86, sz:-5},
+  {id:'nord', name:'Wald Nord', desc:'Großer Nadelwald im Norden', x0:-WORLD-10, x1:-46, z0:-WORLD-10, z1:-30, price:700, sx:-60, sz:-36},
+  {id:'sued', name:'Wald Süd', desc:'Großer Wald im Süden', x0:-WORLD-10, x1:-46, z0:20, z1:WORLD+10, price:700, sx:-60, sz:26},
+];
+function forestOwned(x, z){ if (x >= -46) return true; const p = PARCELS.find(p => x >= p.x0 && x < p.x1 && z >= p.z0 && z < p.z1); return !p || p.owned; }
+// Schilder "Zu verkaufen"
+fields.forEach(f => { f.label = makeLabel('', f.x0 + f.cols*CELL/2, 4, f.z0 + f.rows*CELL/2, 1.6); });
+PARCELS.forEach(p => { if (p.sx !== undefined) p.label = makeLabel('', p.sx, 4, p.sz, 1.6); });
+function refreshLand(){
+  fields.forEach(f => { f.label.set(f.price === 0 ? 'Dein Garten 🌱' : f.owned ? f.name : `🏷️ ${f.name} · ${f.price} €`); f.label.sp.visible = !f.owned || f.price === 0; });
+  PARCELS.forEach(p => { if (p.label){ p.label.set(`🏷️ ${p.name} · ${p.price} €`); p.label.sp.visible = !p.owned; } });
+}
+// Emoji-Texturen wechseln
+function getEmojiTex(e){ if (!emojiTex[e]){ const s = emojiSprite(e); scene.remove(s); } return emojiTex[e]; }
+// Tiere kaufen und pflegen
+const ANIMAL_DEF = {
+  huhn:{model:'hen', b:[-36,-27,-27,-23.8], arr:() => hens, max:() => B.huehnerstall ? 15 : 6},
+  kuh:{model:'cow', b:COW_B, icon:'🥛', arr:() => cows, max:() => 5, extra:() => ({milkAt:now() + 30})},
+  schwein:{model:'pig', b:PIG_B, arr:() => pigs, max:() => 8},
+  ziege:{model:'goat', b:[-31,-21,-62,-51], icon:'🥛', arr:() => goats, max:() => 5, extra:() => ({milkAt:now() + 30})},
+  schaf:{model:'sheep', b:[6,20,-66,-51], icon:'🧶', arr:() => sheep, max:() => 6, extra:() => ({woolAt:now() + 40})},
+};
+function addAnimal(kind){
+  const d = ANIMAL_DEF[kind], b = d.b;
+  const a = makeAnimal(d.model, b[0] + 1 + Math.random()*(b[1]-b[0]-2), b[2] + 1 + Math.random()*(b[3]-b[2]-2), b, d.extra ? d.extra() : {});
+  if (d.icon){ a.icon = emojiSprite(d.icon); a.icon.visible = false; }
+  d.arr().push(a); return a;
+}
+function removeAnimal(kind){
+  const a = ANIMAL_DEF[kind].arr().pop(); if (!a) return;
+  scene.remove(a.g); if (a.icon) scene.remove(a.icon); const i = animals.indexOf(a); if (i >= 0) animals.splice(i, 1);
+}
+const GROUPS = {
+  huhn:{name:'Hühner', one:'Ein Huhn', place:PLACES.feeder, foodMesh:grain, perFood:0.34},
+  kuh:{name:'Kühe', one:'Eine Kuh', place:PLACES.trough, foodMesh:hay, perFood:1},
+  schwein:{name:'Schweine', one:'Ein Schwein', place:PLACES.pigTrough, foodMesh:pigFood, perFood:1},
+  ziege:{name:'Ziegen', one:'Eine Ziege', place:PLACES.goatTrough, foodMesh:goatFood, perFood:1},
+  schaf:{name:'Schafe', one:'Ein Schaf', place:PLACES.sheepTrough, foodMesh:sheepFood, perFood:1},
+};
+for (const k in GROUPS){ const G = GROUPS[k]; Object.assign(G, {kind:k, arr:ANIMAL_DEF[k].arr, food:70, water:70, clean:90, health:100, iconE:null}); G.icon = emojiSprite('🌾', 1.3); G.icon.visible = false; }
+const groupOk = k => { const G = GROUPS[k]; return G.food > 0 && G.water > 0 && G.health >= 35; };
+let nextPigletAt = 0;
+function updateCare(dt, t){
+  for (const k in GROUPS){
+    const G = GROUPS[k], n = G.arr().length;
+    if (!n){ G.icon.visible = false; G.foodMesh.visible = false; continue; }
+    G.food = Math.max(0, G.food - dt*100/420); G.water = Math.max(0, G.water - dt*100/320); G.clean = Math.max(0, G.clean - dt*100/900);
+    if (G.food <= 0 || G.water <= 0) G.health -= dt*100/220;
+    else if (G.clean < 15) G.health -= dt*100/600;
+    else G.health = Math.min(100, G.health + dt*100/400);
+    if (G.health <= 0){ removeAnimal(k); G.health = 45; beep([330, 260, 190], 1, 0.1, 'sine');
+      setHint(`Oh nein! ${G.one} ist gestorben 😢 Gib deinen Tieren immer Futter und Wasser!`, 5500); }
+    G.foodMesh.visible = G.food > 25;
+    const e = G.health < 35 ? '🤒' : G.food < 25 ? '🌾' : G.water < 25 ? '💧' : G.clean < 25 ? '🧹' : null;
+    G.icon.visible = !!e; if (e && G.iconE !== e){ G.iconE = e; G.icon.material.map = getEmojiTex(e); G.icon.material.needsUpdate = true; }
+    G.icon.position.set(G.place.x, 3 + Math.sin(t*4)*0.15, G.place.z);
+  }
+  if (hens.length && groupOk('huhn') && t > nextEggAt && eggsInNest < 6){ eggsInNest++; nextEggAt = t + 45/hens.length; }
+  if (pigs.length >= 2 && pigs.length < 8 && groupOk('schwein') && t > nextPigletAt){
+    if (nextPigletAt){ const p = makeAnimal('pig', -11, -57, PIG_B); p.g.scale.setScalar(0.6); p.grow = t; pigs.push(p); setHint('Es gibt ein neues Ferkel! 🐷', 3000); }
+    nextPigletAt = t + 150; }
+}
+function careActions(pp, add){
+  for (const k in GROUPS){
+    const G = GROUPS[k], n = G.arr().length; if (!n || dist2(G.place, pp) > G.place.r + 0.6) continue;
+    const need = Math.max(1, Math.ceil(n*G.perFood));
+    if (G.food < 80){
+      if (inv.futter >= need) add('🌾', `Füttern (${need} Futter)`, () => { inv.futter -= need; G.food = 100; ding(); track('fuettern'); setHint(`${G.name} sind satt! Du hast noch ${inv.futter} Futter.`, 2500); });
+      else add('🌾', 'Kein Futter!', () => setHint('Du hast nicht genug Tierfutter. Kauf welches im Shop 🛒', 3000), true);
+    }
+    if (G.water < 80) add('💧', 'Wasser geben', () => { G.water = 100; track('traenken'); beep([700, 520], 0.3, 0.06, 'sine'); setHint(`${G.name} haben frisches Wasser 💧`, 2000); });
+    if (G.clean < 60) add('🧹', 'Ausmisten', () => { G.clean = 100; spawnPuffAt(G.place.x, 0.8, G.place.z); ding(); setHint('Schön sauber! Die Tiere fühlen sich wohl 🧹', 2200); });
+  }
+}
+// Wartung
+function maintCost(o){ return Math.max(3, Math.round((100 - o.cond)/100 * o.price * (o.cond <= 0 ? 0.14 : 0.07))); }
+function brokenHint(o){ if (now() > (o.warnAt || 0)){ o.warnAt = now() + 5; setHint(`${o.name} ist kaputt! 🔧 Steig aus und tippe auf "Reparieren".`, 3500); beep([200, 150], 0.4, 0.08, 'square'); } }
+function wear(o, n){ if (o.cond === undefined) return; const before = o.cond; o.cond = Math.max(0, o.cond - n);
+  if (before >= 20 && o.cond < 20) setHint(`${o.name} braucht bald eine Wartung 🔧 (${Math.round(o.cond)}%)`, 3500); }
+// Hand-Feldarbeit
+function handSeed(){
+  const al = SEASONS[season].seeds; if (al.includes(SEEDS[seedIdx]) && (inv.seeds[SEEDS[seedIdx]] || 0) > 0) return SEEDS[seedIdx];
+  const s = al.find(k => (inv.seeds[k] || 0) > 0); if (s){ seedIdx = SEEDS.indexOf(s); return s; } return null;
+}
+function footActions(pp, add){
+  careActions(pp, add);
+  const hc = cellAt(pp.x, pp.z);
+  if (hc){
+    if (!hc.f.owned) add('🏷️', `${hc.f.name}: ${hc.f.price} €`, () => openShop('land'));
+    else if (hc.state === 0) add('⛏️', 'Hacken', () => { hc.state = 1; hc.crop = null; hc.straw = false; drawCell(hc); track('hacken'); beep([170, 130], 0.15, 0.08, 'square'); });
+    else if (hc.state === 1){
+      const s = handSeed();
+      if (s) add('🌱', `Säen: ${CROPS[s].name} (${inv.seeds[s]})`, () => { inv.seeds[s]--; hc.state = 2; hc.crop = s; hc.t0 = growT; hc.q = 0; hc.water = 0; drawCell(hc); cellVisual(hc); track('saeen'); beep([900, 1100], 0.15, 0.05, 'sine'); });
+      else if (!SEASONS[season].seeds.length) add('❄️', 'Winter', () => setHint('Im Winter kann man nichts säen ❄️', 2500), true);
+      else add('🌱', 'Kein Saatgut', () => setHint(`Kauf Saatgut im Shop 🛒 Jetzt kann man säen: ${SEASONS[season].seeds.map(k => CROPS[k].name).join(', ')}`, 4000), true);
+    }
+    else if (hc.state === 2 && !(hc.water > 0.35)){
+      if (inv.water > 0) add('💧', `Gießen (${inv.water})`, () => { inv.water--; const was = !(hc.water > 0); hc.water = 1; if (was) drawCell(hc); track('giessen'); beep([600, 800], 0.2, 0.05, 'sine'); });
+      else add('💧', 'Kanne leer', () => setHint('Deine Gießkanne ist leer. Füll sie am Brunnen beim Garten 💧', 3000), true);
+    }
+    else if (hc.state === 3){ const kg = CROPS[hc.crop].kg;
+      if (bagLoad() + kg <= inv.bagCap) add('🌾', 'Ernten', () => { inv.crops[hc.crop] = (inv.crops[hc.crop] || 0) + kg; hc.straw = hc.crop === 'weizen'; hc.state = 0; hc.crop = null; drawCell(hc); cellVisual(hc); track('ernte'); beep([300, 420], 0.2, 0.07, 'triangle'); });
+      else add('🎒', 'Rucksack voll', () => setHint('Dein Rucksack ist voll! Verkauf die Ernte am Silo oder im Hofladen 💰', 3500), true);
+    }
+  }
+  if (near(PLACES.brunnen, pp) && inv.water < inv.waterCap) add('🪣', 'Kanne füllen', () => { inv.water = inv.waterCap; beep([400, 500, 600], 0.4, 0.06, 'sine'); setHint(`Gießkanne voll! Reicht für ${inv.waterCap} Beete 💧`, 2500); });
+  // Verkaufen zu Fuß
+  for (const k in PLACES){ const pl = PLACES[k]; if (!pl.buys || !near(pl, pp)) continue;
+    let sum = 0; const sold = [];
+    for (const c in inv.crops) if (inv.crops[c] >= 1 && pl.buys[c]){ sum += inv.crops[c]*pl.buys[c]*seasonBonus(c); sold.push(c); }
+    if (inv.holz > 0 && pl.buys.holz){ sum += inv.holz*pl.buys.holz*seasonBonus('brennholz'); sold.push('holz'); }
+    if (sold.length){ add('💰', `Verkaufen: ${Math.max(1, Math.round(sum))} €`, () => {
+      sold.forEach(c => { if (c === 'holz') inv.holz = 0; else { if (c === 'mehl' && pl === PLACES.baeckerei){ track('brot', inv.crops[c]); stats.baked = true; } inv.crops[c] = 0; } });
+      earn(sum, `Verkauft an ${pl.name}!`); track('verkauf'); }); break; }
+  }
+  if (near(PLACES.muehle, pp)){
+    for (const c of ['weizen', 'sonnenblumen']) if (inv.crops[c] >= 1){ add('⬇️', `${GOODS[c].name} in die Mühle`, () => { const n = inv.crops[c]; mill.input[c] = (mill.input[c] || 0) + n; inv.crops[c] = 0; if (c === 'weizen') track('weizen', n); ding(); setHint('Die Mühle mahlt! Warte kurz und pack dann dein Mehl ein.', 3000); }); break; }
+    for (const o of ['mehl', 'oel']) if (mill.out[o] >= 1 && inv.bagCap - bagLoad() >= 1){ add('⬆️', `${GOODS[o].name} einpacken`, () => { const n = Math.floor(Math.min(mill.out[o], inv.bagCap - bagLoad())); mill.out[o] -= n; inv.crops[o] = (inv.crops[o] || 0) + n; ding(); setHint(`${n} kg ${GOODS[o].name} im Rucksack. Verkauf es in der Stadt!`, 3000); }); break; }
+  }
+  for (const o of vehicles.concat(impls)) if (o.g.visible && o.owned && o.cond !== undefined && o.cond < 95 && dist2(pp, o.g.position) < (o.r || 2) + 2.4){
+    const c = maintCost(o);
+    add('🔧', `${o.cond <= 0 ? 'Reparieren' : 'Warten'} ${c} €`, () => {
+      if (money < c){ setHint(`Dir fehlen ${c - money} € für die Werkstatt.`, 2500); return; }
+      money -= c; showMoney(); o.cond = 100; ding(); track('wartung'); setHint(`${o.name} ist wieder wie neu! 🔧`, 2500); }, money < c); break; }
+}
+// ---------- Shop ----------
+let shopOpen = false, shopTab = 'werkzeug';
+const SHOP_TABS = [['werkzeug','🧰 Werkzeug'],['maschinen','🚜 Maschinen'],['land','🗺️ Land'],['tiere','🐄 Tiere'],['saat','🌱 Saat & Futter'],['gebaeude','🏠 Gebäude']];
+const SHOP = [];
+const item = o => { SHOP.push(Object.assign({lvl:1}, o)); };
+function sellV(v, icon, desc, price, lvl, extra={}){
+  v.price = price; v.lvl = lvl; v.owned = false; if (!v.label) v.g.visible = false; else v.label.set(`${v.name} · ${price} € (Shop)`);
+  if (!v.animal) v.cond = 100;
+  item(Object.assign({cat:'maschinen', icon, name:v.name, desc, price, lvl, owned:() => v.owned,
+    buy:() => { v.owned = true; v.g.visible = true; if (v.label) v.label.sp.visible = false; if (v.cond !== undefined) v.cond = 100; if (v === tractorV) track('traktor'); if (v.label) track('auto'); }}, extra));
+}
+function sellI(im, icon, desc, price, lvl){
+  im.price = price; im.owned = false; im.g.visible = false; im.cond = 100;
+  item({cat:'maschinen', icon, name:im.name, desc, price, lvl, owned:() => im.owned, buy:() => { im.owned = true; im.g.visible = true; im.cond = 100; }});
+}
+const implOf = k => impls.find(m => m.kind === k);
+['Sense','Hacke','Gießkanne','Axt'].forEach((n, i) => item({cat:'werkzeug', icon:['🌾','⛏️','💧','🪓'][i], name:n, desc:['Zum Ernten von Hand','Zum Umgraben der Beete','Zum Gießen (am Brunnen füllen)','Zum Bäumefällen'][i], price:0, owned:() => true}));
+item({cat:'werkzeug', icon:'🪣', name:'Große Gießkanne', desc:'Reicht für 20 Beete statt 8', price:60, owned:() => inv.waterCap >= 20, buy:() => { inv.waterCap = 20; inv.water = 20; }});
+item({cat:'werkzeug', icon:'🛒', name:'Schubkarre', desc:'Du kannst 1200 kg tragen statt 400 kg', price:150, owned:() => inv.bagCap >= 1200, buy:() => { inv.bagCap = 1200; }});
+item({cat:'werkzeug', icon:'⛓️', name:'Kettensäge', desc:'Fällt Bäume mit einem Schnitt', price:300, lvl:2, owned:() => chainsaw, buy:() => { chainsaw = true; toolSel = 'saege'; }});
+sellV(tractorV, '🚜', 'Zieht Pflug, Sämaschine, Anhänger und mehr', 900, 1);
+sellI(implOf('pflug'), '🔩', 'Pflügt Stoppelfelder (statt hacken)', 250, 1);
+sellI(implOf('saat'), '🌱', 'Sät ganze Reihen (braucht Saatgut)', 350, 1);
+sellI(implOf('wasser'), '💧', 'Gießt die Felder (am Brunnen füllen)', 350, 1);
+sellI(trailer, '🟥', 'Für Getreide, Gemüse und Mehl', 300, 1);
+sellV(pickupV, '🛻', 'Schnelles Auto, kann Anhänger ziehen', 700, 1);
+sellI(implOf('presse'), '🟨', 'Macht Strohballen nach der Weizenernte', 600, 2);
+sellV(forkV, '🏗️', 'Hebt Ballen, Stämme und Paletten', 500, 2);
+sellI(animalTrailer, '🐷', 'Bringt Schweine zum Metzger', 300, 2);
+sellV(shopCars[1], '🚙', 'Geländewagen, kann Anhänger ziehen', 1500, 2);
+sellV(combineV, '🌾', 'Erntet ganze Felder auf einmal', 2800, 3);
+sellV(truckV, '🚛', 'Großer Container für Stämme, Bretter, Ballen', 1800, 3);
+sellV(harvV, '🌲', 'Fällt Bäume und lädt die Stämme', 2400, 3);
+sellV(shopCars[0], '🏎️', 'Superschneller Sportwagen', 4000, 4);
+item({cat:'maschinen', icon:'⬆️', name:'Großer Anhänger', desc:'Anhänger fasst 10.000 kg statt 6.000 kg', price:400, lvl:3, owned:() => U.anhaenger, need:() => trailer.owned ? null : 'Erst den Anhänger kaufen', buy:() => { U.anhaenger = true; trailer.cap = 10000; }});
+item({cat:'maschinen', icon:'⬆️', name:'Großer Tank', desc:'Mähdrescher fasst 5000 kg statt 3000 kg', price:600, lvl:4, owned:() => U.tank, need:() => combineV.owned ? null : 'Erst den Mähdrescher kaufen', buy:() => { U.tank = true; combineV.hold.cap = 5000; }});
+item({cat:'maschinen', icon:'⬆️', name:'Starker Motor', desc:'Dein Traktor fährt schneller', price:350, lvl:3, owned:() => U.motor, need:() => tractorV.owned ? null : 'Erst den Traktor kaufen', buy:() => { U.motor = true; tractorV.max = 14; }});
+fields.forEach(f => { if (f.price) item({cat:'land', icon:'🟫', name:f.name, desc:`${f.cols*f.rows} Beete · ${f.desc}`, price:f.price, owned:() => f.owned, buy:() => { f.owned = true; refreshLand(); track('feld'); }}); });
+PARCELS.forEach(p => { if (p.price) item({cat:'land', icon:'🌲', name:p.name, desc:`${p.desc} · Bäume fällen und pflanzen`, price:p.price, owned:() => p.owned, buy:() => { p.owned = true; refreshLand(); track('feld'); }}); });
+[['huhn','🐔','Huhn','Legt Eier ins Nest',25,null],['kuh','🐄','Kuh','Gibt Milch',350,'kuhstall'],['schwein','🐷','Schwein','Bekommt Ferkel (ab 2 Schweinen)',120,'schweinestall'],
+ ['ziege','🐐','Ziege','Gibt Ziegenmilch',160,'ziegenstall'],['schaf','🐑','Schaf','Gibt Wolle',160,'schafstall']].forEach(([k, icon, name, desc, price, needB]) => item({cat:'tiere', icon, name, desc, price, multi:true,
+  count:() => `Du hast ${ANIMAL_DEF[k].arr().length}`, need:() => needB && !B[needB] ? `Erst den ${SHOP_B[needB]} kaufen` : ANIMAL_DEF[k].arr().length >= ANIMAL_DEF[k].max() ? 'Kein Platz mehr' : null,
+  buy:() => { addAnimal(k); track('tier'); }}));
+sellV(horseV, '🐴', 'Zum Reiten', 700, 1, {cat:'tiere', need:() => B.koppel ? null : 'Erst die Pferdekoppel kaufen'});
+item({cat:'tiere', icon:'🩺', name:'Tierarzt rufen', desc:'Macht alle kranken Tiere wieder gesund', price:60, multi:true,
+  need:() => Object.values(GROUPS).some(G => G.arr().length && G.health < 70) ? null : 'Alle Tiere sind gesund', buy:() => { for (const k in GROUPS) GROUPS[k].health = 100; setTimeout(() => setHint('Der Tierarzt war da. Alle Tiere sind wieder gesund 🩺', 3500), 100); }});
+const SEED_PRICE = {weizen:6, kartoffeln:10, karotten:8, erdbeeren:14, kuerbis:15, mais:9, sonnenblumen:10};
+const SEED_ICON = {weizen:'🌾', kartoffeln:'🥔', karotten:'🥕', erdbeeren:'🍓', kuerbis:'🎃', mais:'🌽', sonnenblumen:'🌻'};
+SEEDS.forEach(k => item({cat:'saat', icon:SEED_ICON[k], name:`${CROPS[k].name}-Saatgut`, desc:`Für 10 Beete · säen im ${SEASONS.filter(S => S.seeds.includes(k)).map(S => S.name).join(', ')}`, price:SEED_PRICE[k], multi:true,
+  count:() => `Du hast ${inv.seeds[k] || 0}`, buy:() => { inv.seeds[k] = (inv.seeds[k] || 0) + 10; }}));
+item({cat:'saat', icon:'🌾', name:'Tierfutter (10)', desc:'10 Portionen für deine Tiere', price:12, multi:true, count:() => `Du hast ${inv.futter}`, buy:() => { inv.futter += 10; }});
+item({cat:'saat', icon:'🌾', name:'Tierfutter (50)', desc:'50 Portionen, etwas billiger', price:50, multi:true, count:() => `Du hast ${inv.futter}`, buy:() => { inv.futter += 50; }});
+const SHOP_B = {kuhstall:'Kuhstall', schweinestall:'Schweinestall', ziegenstall:'Ziegenstall', schafstall:'Schafstall', koppel:'Pferdekoppel', huehnerstall:'großen Hühnerstall', holzspalter:'Holzspalter'};
+[['kuhstall','🐄','Kuhstall','Platz für 5 Kühe',500,1],['schweinestall','🐷','Schweinestall','Platz für 8 Schweine',350,1],['ziegenstall','🐐','Ziegenstall','Platz für 5 Ziegen',300,1],
+ ['schafstall','🐑','Schafstall','Platz für 6 Schafe',300,1],['koppel','🐴','Pferdekoppel','Für ein Pferd',300,1],['huehnerstall','🐔','Großer Hühnerstall','Platz für 15 statt 6 Hühner',250,1],
+ ['holzspalter','🪵','Holzspalter','Macht aus Stämmen Brennholz-Stapel',400,2]].forEach(([k, icon, name, desc, price, lvl]) => item({cat:'gebaeude', icon, name, desc, price, lvl, owned:() => B[k], buy:() => { B[k] = true; }}));
+for (let l = 2; l <= 6; l++){ const n = SHOP.filter(it => it.lvl === l).map(it => it.name); LEVEL_REWARDS[l] = [n.length ? `Neu im Shop: ${n.join(', ')} 🛒` : 'Weiter so!', () => {}]; }
+function itemState(it){
+  if (it.owned && it.owned()) return {txt:'✓', dis:true, own:true};
+  if (level < it.lvl) return {txt:`ab Level ${it.lvl}`, dis:true};
+  const nd = it.need && it.need(); if (nd) return {txt:`${it.price} €`, dis:true, why:nd};
+  return {txt:`${it.price} €`, poor:money < it.price};
+}
+function groupInfo(){
+  return Object.values(GROUPS).filter(G => G.arr().length).map(G => `<div class="ginfo"><b>${G.name} (${G.arr().length})</b> 🌾 ${Math.round(G.food)}% · 💧 ${Math.round(G.water)}% · 🧹 ${Math.round(G.clean)}% · ${G.health < 35 ? '🤒 krank' : '❤️ ' + Math.round(G.health) + '%'}</div>`).join('');
+}
+function renderShop(){
+  setText($('shopMoney'), `💰 ${money} €`);
+  $('shopTabs').innerHTML = SHOP_TABS.map(([k, n]) => `<button data-tab="${k}" class="${k === shopTab ? 'on' : ''}">${n}</button>`).join('');
+  let h = '';
+  if (shopTab === 'land') h += '<canvas id="map" width="320" height="320"></canvas><div class="mapkey">🟫 dein Land · 🟧 zu verkaufen · 🔴 du</div>';
+  if (shopTab === 'tiere') h += groupInfo();
+  SHOP.forEach((it, i) => { if (it.cat !== shopTab) return; const s = itemState(it);
+    h += `<div class="srow${s.own ? ' own' : ''}"><span class="si">${it.icon}</span><div class="st"><b>${it.name}</b><small>${it.desc}${it.count ? ' · ' + it.count() : ''}</small>${s.why ? `<small class="why">${s.why}</small>` : ''}</div>
+      <button data-i="${i}" class="${s.poor ? 'poor' : ''}"${s.dis ? ' disabled' : ''}>${s.txt}</button></div>`; });
+  $('shopList').innerHTML = h;
+  if (shopTab === 'land') drawMap();
+}
+function buyItem(it){
+  const s = itemState(it); if (s.dis) return;
+  if (money < it.price){ setHint(`Dir fehlen noch ${it.price - money} € für ${it.name}.`, 2500); return; }
+  money -= it.price; showMoney(); it.buy(); ding(); track('kauf');
+  setHint(`Gekauft: ${it.name}! 🎉`, 2500); renderShop(); saveNow(true);
+}
+function openShop(tab){ if (creatorOpen) return; if (tab) shopTab = tab; shopOpen = true; $('shop').hidden = false; renderShop(); }
+function closeShop(){ shopOpen = false; $('shop').hidden = true; }
+$('shopBtn').addEventListener('pointerdown', e => { e.preventDefault(); shopOpen ? closeShop() : openShop(); });
+$('shopX').addEventListener('click', closeShop);
+$('shopTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ shopTab = b.dataset.tab; renderShop(); $('shopList').scrollTop = 0; } });
+$('shopList').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) buyItem(SHOP[+b.dataset.i]); });
+function drawMap(){
+  const cv = $('map'); if (!cv) return; const g = cv.getContext('2d'), S = cv.width, k = S/(WORLD*2), X = x => (x + WORLD)*k, Z = z => (z + WORLD)*k;
+  g.fillStyle = '#9bd17a'; g.fillRect(0, 0, S, S);
+  PARCELS.forEach(p => { const x0 = X(Math.max(p.x0, -WORLD)), z0 = Z(Math.max(p.z0, -WORLD)), w = X(Math.min(p.x1, WORLD)) - x0, d = Z(Math.min(p.z1, WORLD)) - z0;
+    g.fillStyle = p.owned ? '#3f8a4a' : '#6faa62'; g.fillRect(x0, z0, w, d);
+    if (!p.owned){ g.strokeStyle = '#e08a2a'; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(x0 + 1, z0 + 1, w - 2, d - 2); g.setLineDash([]); }
+    g.fillStyle = '#fff'; g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(p.name, x0 + w/2, z0 + d/2); });
+  g.fillStyle = '#d9b98a'; allRoads.forEach(([x0, x1, z0, z1]) => g.fillRect(X(x0), Z(z0), (x1 - x0)*k, (z1 - z0)*k));
+  fields.forEach(f => { g.fillStyle = f.owned ? '#7b4a2a' : '#f0a13a'; g.fillRect(X(f.x0), Z(f.z0), f.cols*CELL*k, f.rows*CELL*k);
+    g.fillStyle = '#fff'; g.font = 'bold 10px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(f.price ? f.name.replace('Feld ', '') : '🌱', X(f.x0 + f.cols), Z(f.z0 + f.rows) + 4); });
+  g.font = '14px system-ui, sans-serif'; g.fillText('🏡', X(0), Z(-33)); g.fillText('🏘️', X(50), Z(70)); g.fillText('🪵', X(-60), Z(-2));
+  const pp = driving ? driving.g.position : player.position; g.fillStyle = '#e0302a'; g.beginPath(); g.arc(X(pp.x), Z(pp.z), 5, 0, Math.PI*2); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+}
+// Einführung
+function showIntro(){ $('intro').hidden = false; }
+$('introGo').addEventListener('click', () => { $('intro').hidden = true; setHint('Geh zu deinem Garten beim Hofladen und hacke die Erde ⛏️', 4000); });
+refreshLand();
+
 // ---------- Spielstand speichern ----------
-const SAVE_KEY = 'brunos-spiel-stand', SAVE_V = 1, NGEN = trees.length;
+const SAVE_KEY = 'brunos-spiel-stand', SAVE_V = 2, NGEN = trees.length;
 const r1 = v => Math.round(v*10)/10;
 function makeSave(){
   const T = now();
   const vs = vehicles.map(v => { const o = {x:r1(v.g.position.x), z:r1(v.g.position.z), h:r1(v.g.rotation.y), own:!!v.owned};
+    if (v.cond !== undefined) o.cond = Math.round(v.cond);
     if (v.hold) o.cargo = {type:v.hold.cargo.type, amount:v.hold.cargo.amount};
     if (v.impl) o.impl = impls.indexOf(v.impl); return o; });
-  const is = impls.map(im => { const o = {x:r1(im.g.position.x), z:r1(im.g.position.z), h:r1(im.g.rotation.y)};
-    if (im.cargo) o.cargo = {type:im.cargo.type, amount:im.cargo.amount}; if (im.straw) o.straw = im.straw; return o; });
+  const is = impls.map(im => { const o = {x:r1(im.g.position.x), z:r1(im.g.position.z), h:r1(im.g.rotation.y), own:!!im.owned, cond:Math.round(im.cond || 0)};
+    if (im.cargo) o.cargo = {type:im.cargo.type, amount:im.cargo.amount}; if (im.straw) o.straw = im.straw; if (im.water !== undefined) o.water = im.water; return o; });
   const its = items.map(it => [it.kind, r1(it.g.position.x), r1(it.g.position.z), r1(it.g.rotation.y)]);
   if (forkV.carry){ const q = fwd(forkV, 2.2); its.push([forkV.carry.kind, r1(q.x), r1(q.z), r1(forkV.g.rotation.y)]); }
   const tr = [];
   trees.forEach((t, i) => { if (i < NGEN){ if (t.felled || t.sick || t.hp) tr.push([i, t.felled ? 1 : 0, t.felled ? Math.max(0, Math.round(t.growAt - T)) : 0, t.sick ? 1 : 0, t.hp || 0]); } });
   const pt = trees.slice(NGEN).map(t => [r1(t.x), r1(t.z), Math.round(T - (t.plantedAt || T)), t.felled ? 1 : 0, t.felled ? Math.max(0, Math.round(t.growAt - T)) : 0]);
   const pos = driving ? driving.g.position : player.position;
+  const animalsN = {}, groups = {}; for (const k in GROUPS){ animalsN[k] = GROUPS[k].arr().length; const G = GROUPS[k]; groups[k] = [Math.round(G.food), Math.round(G.water), Math.round(G.clean), Math.round(G.health)]; }
   return {v:SAVE_V, savedAt:Date.now(), money, xp, level, toolSel, seedIdx, P:Object.assign({}, P), done:[...done],
-    clock:Math.round(clock), day, season, growT:Math.round(growT), stats:Object.assign({}, stats), milch:bag.milch, planted,
+    clock:Math.round(clock), day, season, growT:Math.round(growT), rain, stats:Object.assign({}, stats), milch:bag.milch, planted, chainsaw,
+    inv:JSON.parse(JSON.stringify(inv)), B:Object.assign({}, B), U:Object.assign({}, U),
+    fields:fields.map(f => f.owned ? 1 : 0), parcels:PARCELS.map(p => p.owned ? 1 : 0), animals:animalsN, groups, eggs:eggsInNest,
     player:[r1(pos.x), r1(pos.z), r1(player.rotation.y)], look:Object.assign({}, look),
-    cells:cells.map(c => [c.state, c.crop ? SEEDS.indexOf(c.crop) : -1, Math.round(c.t0), c.straw ? 1 : 0]),
-    vehicles:vs, impls:is, items:its, trees:tr, planted_trees:pt, pigs:pigs.length,
+    cells:cells.map(c => [c.state, c.crop ? SEEDS.indexOf(c.crop) : -1, Math.round(c.t0), c.straw ? 1 : 0, Math.round((c.water || 0)*100)/100]),
+    vehicles:vs, impls:is, items:its, trees:tr, planted_trees:pt,
     mill:{input:Object.assign({}, mill.input), out:Object.assign({}, mill.out)}, saw:saw.logs, spalter:spalter.logs};
 }
 function applySave(S){
@@ -1732,32 +2049,34 @@ function applySave(S){
   const T = now();
   if (driving) exitVehicle();
   money = S.money || 0; xp = S.xp || 0; level = S.level || 1; showMoney();
-  for (let l = 2; l <= level; l++) if (LEVEL_REWARDS[l]) LEVEL_REWARDS[l][1]();
-  toolSel = chainsaw ? (S.toolSel || 'saege') : 'axt'; seedIdx = S.seedIdx || 0;
+  chainsaw = !!S.chainsaw; toolSel = chainsaw ? (S.toolSel || 'saege') : 'axt'; seedIdx = S.seedIdx || 0;
   for (const k in P) delete P[k]; Object.assign(P, S.P || {});
   done.clear(); (S.done || []).forEach(d => done.add(d));
-  clock = S.clock || 0; day = S.day || 1; growT = S.growT || 0; Object.assign(stats, S.stats || {}); bag.milch = S.milch || 0;
-  if (S.season !== season){ season = S.season || 0; applySeason(); }
+  clock = S.clock || 0; day = S.day || 1; growT = S.growT || 0; rain = !!S.rain; Object.assign(stats, S.stats || {}); bag.milch = S.milch || 0;
+  if (S.inv){ inv.seeds = Object.assign({}, S.inv.seeds); inv.crops = Object.assign({}, S.inv.crops); ['holz','futter','water','waterCap','bagCap'].forEach(k => { if (S.inv[k] !== undefined) inv[k] = S.inv[k]; }); }
+  Object.assign(B, S.B || {}); Object.assign(U, S.U || {});
+  trailer.cap = U.anhaenger ? 10000 : 6000; combineV.hold.cap = U.tank ? 5000 : 3000; tractorV.max = U.motor ? 14 : 11;
+  (S.fields || []).forEach((o, i) => { if (fields[i]) fields[i].owned = fields[i].price === 0 || !!o; });
+  (S.parcels || []).forEach((o, i) => { if (PARCELS[i]) PARCELS[i].owned = !PARCELS[i].price || !!o; });
+  refreshLand();
+  season = S.season || 0; applySeason();
   if (S.look){ Object.assign(look, S.look); applyLook(); nameLabel.set(look.name); try { localStorage.setItem('brunos-spiel-figur', JSON.stringify(look)); } catch(_) {}
     if (creatorOpen){ creatorOpen = false; $('creator').hidden = true; setZoom(1); } }
-  // Felder
-  (S.cells || []).forEach((a, i) => { const c = cells[i]; if (!c) return; c.state = a[0]; c.crop = a[1] >= 0 ? SEEDS[a[1]] : null; c.t0 = a[2]; c.straw = !!a[3]; c.q = -1; drawCell(c); cellVisual(c); });
+  (S.cells || []).forEach((a, i) => { const c = cells[i]; if (!c) return; c.state = a[0]; c.crop = a[1] >= 0 ? SEEDS[a[1]] : null; c.t0 = a[2]; c.straw = !!a[3]; c.water = a[4] || 0; c.q = -1; drawCell(c); cellVisual(c); });
   flushCrops();
-  // Fahrzeuge und Geräte
   vehicles.forEach(v => { if (v.impl){ v.impl.att = null; v.impl = null; } });
   (S.impls || []).forEach((o, i) => { const im = impls[i]; if (!im) return; im.g.position.set(o.x, 0, o.z); im.g.rotation.y = o.h;
-    if (im.cargo && o.cargo){ im.cargo.type = o.cargo.type; im.cargo.amount = o.cargo.amount; } if (o.straw !== undefined) im.straw = o.straw; });
+    im.owned = !!o.own; im.g.visible = im.owned; im.cond = o.cond === undefined ? 100 : o.cond;
+    if (im.cargo && o.cargo){ im.cargo.type = o.cargo.type; im.cargo.amount = o.cargo.amount; } if (o.straw !== undefined) im.straw = o.straw; if (o.water !== undefined) im.water = o.water; });
   (S.vehicles || []).forEach((o, i) => { const v = vehicles[i]; if (!v) return; v.g.position.set(o.x, 0, o.z); v.g.rotation.y = o.h; v.speed = 0;
-    if (v.price){ v.owned = o.own; if (v.label) v.label.sp.visible = !o.own; }
+    v.owned = !!o.own; v.g.visible = v.owned || !!v.label; if (v.label) v.label.sp.visible = !v.owned; if (o.cond !== undefined) v.cond = o.cond;
     if (v.hold && o.cargo){ v.hold.cargo.type = o.cargo.type; v.hold.cargo.amount = o.cargo.amount; }
     if (o.impl >= 0 && impls[o.impl]){ v.impl = impls[o.impl]; impls[o.impl].att = v; placeImpl(impls[o.impl], true); } });
   if (forkV.carry){ forkV.forks.remove(forkV.carry.g); forkV.carry = null; }
-  // Gegenstände
   items.slice().forEach(it => scene.remove(it.g)); items.length = 0;
   palletSlots.concat(splitSlots).forEach(sl => sl.item = null);
   (S.items || []).forEach(([k, x, z, h]) => { const it = makeItem(k, x, z); it.g.rotation.y = h || 0;
     const sl = palletSlots.concat(splitSlots).find(q => Math.hypot(q.x - x, q.z - z) < 0.6); if (sl) sl.item = it; });
-  // Bäume
   trees.slice(NGEN).forEach(t => { scene.remove(t.mesh); const ci = circles.indexOf(t.c); if (ci >= 0) circles.splice(ci, 1); }); trees.length = NGEN;
   trees.forEach(t => { if (t.felled){ t.felled = false; t.c.r = 0.7*t.s; setTree(t, 1); } if (t.sick){ t.sick = false; paintTree(t); } t.hp = undefined; });
   sickCount = 0;
@@ -1768,18 +2087,17 @@ function applySave(S){
   (S.planted_trees || []).forEach(([x, z, age, f, g]) => { const t = plantTree(x, z); t.plantedAt = T - age;
     if (f){ t.felled = true; t.growing = false; t.growAt = T + g; t.c.r = 0; setTree(t, 0); } });
   planted = S.planted || planted;
-  // Tiere
-  const np = S.pigs === undefined ? pigs.length : S.pigs;
-  while (pigs.length > np){ const pg = pigs.pop(); scene.remove(pg.g); animals.splice(animals.indexOf(pg), 1); }
-  while (pigs.length < np) pigs.push(makeAnimal('pig', -14 + Math.random()*6, -60 + Math.random()*7, PIG_B));
-  // Verarbeitung
+  for (const k in GROUPS){ const n = (S.animals || {})[k] || 0, arr = GROUPS[k].arr();
+    while (arr.length > n) removeAnimal(k); while (arr.length < n) addAnimal(k);
+    const g = (S.groups || {})[k]; if (g){ const G = GROUPS[k]; G.food = g[0]; G.water = g[1]; G.clean = g[2]; G.health = g[3]; } }
+  eggsInNest = S.eggs || 0;
   if (S.mill){ mill.input = Object.assign({}, S.mill.input); Object.assign(mill.out, S.mill.out); }
   saw.logs = S.saw || 0; spalter.logs = S.spalter || 0;
   if (S.player){ player.position.set(S.player[0], 0, S.player[1]); player.rotation.y = S.player[2]; resolve(player.position, 0.45); }
   camInit = false; lastSig = sigOf(S);
   return true;
 }
-const sigOf = S => JSON.stringify([S.money, S.xp, S.P, S.done, S.cells.map(c => c[0] + ',' + c[1]).join(''), S.items.length, S.trees.length, S.planted_trees.length, S.pigs, S.vehicles.map(v => v.own), S.mill, S.saw, S.spalter, S.milch, S.look]);
+const sigOf = S => JSON.stringify([S.money, S.xp, S.P, S.done, S.cells.map(c => c[0] + ',' + c[1]).join(''), S.items.length, S.trees.length, S.planted_trees.length, S.animals, S.vehicles.map(v => v.own), S.impls.map(v => v.own), S.fields, S.parcels, S.inv, S.B, S.U, S.mill, S.saw, S.spalter, S.milch, S.look]);
 let lastSig = '', cloudDoc = null, cloudBusy = false, cloudAt = 0, newGameArmed = false;
 function saveLocal(S){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(_) {} }
 async function saveCloud(S){
@@ -1798,6 +2116,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 addEventListener('pagehide', () => saveNow(true));
 let localSave = null; try { localSave = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch(_) {}
 const hadSave = !!(localSave && applySave(localSave));
+let introPending = false; if (!hadSave){ if (creatorOpen) introPending = true; else showIntro(); }
 (async () => { // Spielstand auch im Konto sichern (geht auf allen Geräten)
   try {
     const cl = window.claude; if (!cl || !cl.use) return;
@@ -1825,7 +2144,7 @@ if (!creatorOpen) setHint(hadSave ? `Spielstand geladen. Willkommen zurück, ${l
 requestAnimationFrame(frame);
 window.__game = {player, vehicles, impls, items, cells, trees, mill, saw, trailer, animalTrailer, get pigs(){ return pigs; }, cows, goats, sheep,
   get driving(){ return driving; }, get acts(){ return acts; }, doAction, exitVehicle, enterVehicle, attach,
-  get money(){ return money; }, P, done, get xp(){ return xp; }, get level(){ return level; }, get season(){ return season; }, set clockT(v){ clock = v; }, setDay(d){ day = d - 1; clock = DAY_LEN - 0.01; }, get fire(){ return fire; }, startFire, forage, closeCreator, makeSave, applySave, saveNow, set money(v){ money = v; showMoney(); }, setTime(f){ cells.forEach(c => { if (c.state === 2) c.t0 -= f; }); }, renderer};
+  get money(){ return money; }, P, done, get xp(){ return xp; }, get level(){ return level; }, get season(){ return season; }, set clockT(v){ clock = v; }, setDay(d){ day = d - 1; clock = DAY_LEN - 0.01; }, get fire(){ return fire; }, startFire, forage, closeCreator, makeSave, applySave, saveNow, inv, B, fields, PARCELS, GROUPS, SHOP, openShop, closeShop, buyItem, hens, get chainsaw(){ return chainsaw; }, set money(v){ money = v; showMoney(); }, setTime(f){ cells.forEach(c => { if (c.state === 2) c.t0 -= f; }); }, renderer};
 })();
 </script>
 
